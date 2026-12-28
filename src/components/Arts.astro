@@ -1,3 +1,11 @@
+---
+const works = [
+  { title: 'Menjaga Harmoni (2025)', type: 'Music album', href: 'https://open.spotify.com/album/2a1XucuOQ81jBAsj9ahvyy' },
+  { title: 'Four Beats, Seven Seconds', type: 'Fiction · Published as Kieran Sander', href: 'https://www.amazon.com/dp/B0HW6F5QSV' },
+  { title: 'Balinese Calendar', type: 'Cultural heritage · Open source', href: 'https://github.com/SHA888/balinese-calendar' },
+  { title: 'Nusantara Calendar', type: 'Cultural heritage · Open source', href: 'https://github.com/SHA888/nusantara-calendar' },
+];
+---
 <section id="arts-humanities" class="section" data-theme="light" aria-labelledby="arts-title">
   <div class="wrap split">
     <div>
@@ -5,17 +13,14 @@
       <p class="section-question">What human experience or idea is being explored?</p>
     </div>
     <div>
-      <p class="lead">Writing and music give me another way to explore questions that don't fit neatly into a technical project.</p>
+      <p class="lead">Selected work in music, fiction and cultural heritage.</p>
       <div class="rows">
-        <div class="row">
-          <h3 class="sub-title">Nonfiction and music</h3>
-          <p>I pursue nonfiction writing and music as distinct forms of creative expression.</p>
-        </div>
-        <div class="row">
-          <h3 class="sub-title"><a href="https://github.com/SHA888/balinese-calendar">balinese-calendar</a></h3>
-          <p class="stage">Open source, released</p>
-          <p>A Rust implementation of the Balinese Saka calendar. It computes the 210-day Pawukon cycle, lunar months and ceremony dates from a Gregorian date.</p>
-        </div>
+        {works.map((w) => (
+          <div class="row">
+            <h3 class="sub-title"><a href={w.href}>{w.title}</a></h3>
+            <p class="stage">{w.type}</p>
+          </div>
+        ))}
       </div>
     </div>
   </div>

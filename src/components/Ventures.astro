@@ -1,3 +1,10 @@
+---
+const ventures = [
+  { name: 'Ubudcare', href: 'https://ubudcare.com' },
+  { name: 'Junaidi AI', href: 'https://junaidi-ai.com' },
+  { name: 'Pullstar', href: 'https://www.instagram.com/pullstar.io' },
+];
+---
 <section id="enterprise" class="section" data-theme="light" aria-labelledby="enterprise-title">
   <div id="ventures" class="wrap split">
     <div>
@@ -7,6 +14,13 @@
     <div>
       <p class="lead">I'm interested in the distance between an idea and something that can be used responsibly in the real world.</p>
       <p class="lead muted follow">In healthcare, that means testing whether a product fits the workflow and needs of the people meant to use it.</p>
+      <div class="rows">
+        {ventures.map((v) => (
+          <div class="row">
+            <h3 class="sub-title"><a href={v.href}>{v.name}</a></h3>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>
