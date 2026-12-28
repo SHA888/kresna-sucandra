@@ -8,12 +8,11 @@ const projects = [
     href: 'https://github.com/Tolvex/tolvex',
     stage: 'Pre-alpha prototype',
     desc: 'A programming language for healthcare analytics, compiled through LLVM and designed around clinical data standards such as FHIR, HL7 and DICOM. Previously called Medi.',
-    more: { label: 'tolvex.dev', href: 'https://tolvex.dev' },
   },
   {
     title: 'KadeDB',
     href: 'https://github.com/Tolvex/KadeDB',
-    stage: 'In development',
+    stage: 'Open-source database project',
     desc: 'A multi-model database that aims to bring relational, document, time-series and graph storage into one engine. Written in C++ and Rust.',
   },
   {
@@ -55,14 +54,14 @@ const projects = [
       <p class="section-question">What are we building, why, and what remains unproven?</p>
     </div>
     <div>
-      <p class="lead">Open-source projects I started and develop in public. Most are early, and none is a clinically validated product.</p>
+      <p class="lead">Selected open-source projects and experiments. See their repositories for current status and documentation.</p>
 
       <div id="projects" class="rows">
         {projects.map((p) => (
           <div class="row">
             <h3 class="sub-title"><a href={p.href}>{p.title}</a></h3>
             <p class="stage">{p.stage}</p>
-            <p>{p.desc}{p.more && <> <a href={p.more.href}>{p.more.label}</a></>}</p>
+            <p>{p.desc}</p>
           </div>
         ))}
       </div>

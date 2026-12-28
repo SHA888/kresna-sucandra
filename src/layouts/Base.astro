@@ -66,7 +66,15 @@ const nav = [
     };
     header.classList.add('js');
     btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
-    header.querySelector('nav').addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+    header.querySelector('nav').addEventListener('click', (e) => {
+      const link = e.target.closest('a');
+      if (!link || !header.classList.contains('open')) return;
+      setOpen(false);
+      // The link is now hidden, so move focus to the section heading once the browser has followed the anchor.
+      const heading = document.querySelector(link.hash).querySelector('h2');
+      heading.tabIndex = -1;
+      setTimeout(() => heading.focus({ preventScroll: true }));
+    });
     header.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && header.classList.contains('open')) { setOpen(false); btn.focus(); }
     });
