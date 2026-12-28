@@ -1,292 +1,80 @@
 ---
-const flagship = [
+import Stack from './Stack.astro';
+
+// Stage wording must match what each repository says about itself.
+const projects = [
   {
     title: 'Tolvex',
-    url: 'https://github.com/Tolvex/tolvex',
-    badge: 'Pre-alpha',
-    desc: "A programming language built for healthcare — Python/R-simple syntax, LLVM-compiled for near-C++ speed, with FHIR, HL7, DICOM, and genomic formats as native types. Compliance is built in too, with PHI tracking and HIPAA/GDPR automation. Previously called Medi.",
-    tags: ['LLVM-compiled', 'FHIR · HL7 · DICOM', 'WebAssembly · RISC-V', 'MIT'],
-    links: [
-      { label: 'GitHub', href: 'https://github.com/Tolvex/tolvex' },
-      { label: 'Website', href: 'https://tolvex.dev' },
-      { label: 'crates.io', href: 'https://crates.io/crates/tolvex' },
-    ],
+    href: 'https://github.com/Tolvex/tolvex',
+    stage: 'Pre-alpha prototype',
+    desc: 'A programming language for healthcare analytics, compiled through LLVM and designed around clinical data standards such as FHIR, HL7 and DICOM. Previously called Medi.',
   },
   {
     title: 'KadeDB',
-    url: 'https://github.com/Tolvex/KadeDB',
-    badge: 'Pre-alpha',
-    desc: "The database Tolvex needed and didn't have — one engine spanning relational, document, time-series, and graph storage. C++ core with GPU acceleration, a Rust services layer, and a C-based Lite client for edge devices.",
-    tags: ['Multi-model', 'C++ / Rust', 'GPU-accelerated', 'MIT'],
-    links: [
-      { label: 'GitHub', href: 'https://github.com/Tolvex/KadeDB' },
-    ],
+    href: 'https://github.com/Tolvex/KadeDB',
+    stage: 'Open-source database project',
+    desc: 'A multi-model database that aims to bring relational, document, time-series and graph storage into one engine. Written in C++ and Rust.',
   },
   {
     title: 'SOKR',
-    url: 'https://github.com/sokr-rs/sokr',
-    badge: 'v0.3 · ABI Frozen',
-    desc: "A sovereign compute runtime in Rust — an immutable core exposing three operations (capability, dispatch, completion) across a stable C ABI, with everything else as swappable plugins. ABI-frozen at v0.3.0, formally verified with TLA+.",
-    tags: ['no_std C ABI', 'Substrate-agnostic', 'TLA+ Verified', 'MIT/Apache-2.0'],
-    links: [
-      { label: 'GitHub', href: 'https://github.com/sokr-rs/sokr' },
-      { label: 'crates.io', href: 'https://crates.io/crates/sokr' },
-    ],
-  },
-];
-
-const projects = [
-  {
-    cat: 'Cluster · Healthcare Interop',
-    icon: '🩺',
-    title: 'clinical-rs',
-    org: 'SHA888',
-    url: 'https://github.com/SHA888/clinical-rs',
-    desc: "FHIR R4 and HL7 v2/MLLP parsers (including Mindray patient-monitor mappings), SATUSEHAT types, a MIMIC-IV ETL pipeline, and a symbolic engine for clinical decision lattices (clinlat).",
-    links: [
-      { label: 'GitHub', href: 'https://github.com/SHA888/clinical-rs' },
-      { label: 'crates.io', href: 'https://crates.io/crates/medcodes' },
-    ],
-    crate: true,
+    href: 'https://github.com/sokr-rs/sokr',
+    stage: 'Released, version 0.3',
+    desc: 'Rust compute runtime with a stable C ABI; its version-handshake protocol is model-checked in TLA+.',
   },
   {
-    cat: 'Cluster · AI Agents',
-    icon: '🤖',
     title: 'EVOSEAL',
-    org: 'SHA888',
-    url: 'https://github.com/SHA888/EVOSEAL',
-    desc: "An evolutionary self-improving AI agent — my most-starred repo, still a research project. Alongside it: agi4 (attestation/verdict framework), cargo-skill (a Cargo subcommand for AI agent skills), and teri (swarm intelligence). I'm also a core member of FSO (Fluminis Scientiae Oraculum), building governed memory infrastructure for AI agents at flusci.org.",
-    links: [
-      { label: 'GitHub', href: 'https://github.com/SHA888/EVOSEAL' },
-      { label: 'crates.io', href: 'https://crates.io/crates/agi4' },
-    ],
-    crate: false,
+    href: 'https://github.com/SHA888/EVOSEAL',
+    stage: 'Research project, not production-validated',
+    desc: 'An experiment in AI agents that write code and refine their own prompts, with regression checks and rollback.',
   },
   {
-    cat: 'Cluster · Balinese Computing',
-    icon: '📅',
-    title: 'balinese-calendar',
-    org: 'SHA888',
-    url: 'https://github.com/SHA888/balinese-calendar',
-    desc: "First native Rust implementation of the Balinese Saka Calendar — Pawukon, Wewaran, Sasih, and Rahinan from any Gregorian date. Alongside lontar, a document-generation library named after the palm-leaf manuscripts it's meant to help preserve.",
-    links: [
-      { label: 'GitHub', href: 'https://github.com/SHA888/balinese-calendar' },
-      { label: 'crates.io', href: 'https://crates.io/crates/balinese-calendar' },
-    ],
-    crate: true,
-  },
-  {
-    cat: 'Cluster · Web Tooling',
-    icon: '🕸️',
-    title: 'kawat',
-    org: 'SHA888',
-    url: 'https://github.com/SHA888/kawat',
-    desc: "A web content extraction library inspired by Python's trafilatura. Grew into eleven small crates — HTML cleaning, XPath, readability fallback, deduplication — that each do one thing.",
-    links: [
-      { label: 'GitHub', href: 'https://github.com/SHA888/kawat' },
-      { label: 'crates.io', href: 'https://crates.io/crates/kawat' },
-    ],
-    crate: true,
-  },
-  {
-    cat: 'Cluster · Research Tools',
-    icon: '⚛️',
     title: 'RAF',
-    org: 'SHA888',
-    url: 'https://github.com/SHA888/RAF',
-    desc: 'Reciprocal Acceleration Framework — a systematic account of how quantum computing and machine learning pull each other forward. Neighboring experiments: composable-future, ferriprove (a Lean 4 theorem prover), torchforge (ML benchmarking), and mantis-ta (technical analysis, mostly for fun).',
-    links: [
-      { label: 'GitHub', href: 'https://github.com/SHA888/RAF' },
-    ],
-    crate: false,
+    href: 'https://github.com/SHA888/RAF',
+    stage: 'Research code',
+    desc: 'A Python reference implementation of published frameworks describing how quantum computing and machine learning can advance each other.',
   },
   {
-    cat: 'IDE · Rust',
-    icon: '◆',
+    title: 'kawat',
+    href: 'https://github.com/SHA888/kawat',
+    stage: 'Released, version 0.1',
+    desc: "A Rust library for extracting readable content from web pages, inspired by Python's trafilatura.",
+  },
+  {
     title: 'idep',
-    org: 'idep-editor',
-    url: 'https://github.com/idep-editor/idep',
-    desc: 'Native Rust IDE built for thought-level control. Local-first, any AI backend, no cloud dependency. Apache 2.0.',
-    links: [
-      { label: 'GitHub', href: 'https://github.com/idep-editor/idep' },
-    ],
-    crate: false,
+    href: 'https://github.com/idep-editor/idep',
+    stage: 'Alpha',
+    desc: 'A Rust code editor with local-first AI assistance. The name is Balinese for thought or mind.',
   },
 ];
 ---
-<section id="projects">
-  <div class="sw">
-    <div class="label">Open Source</div>
-    <h2 class="display display-sm">Mostly unfinished.<br /><em>All in the open.</em></h2>
+<section id="technology" class="section on-surface" data-theme="dark" aria-labelledby="technology-title">
+  <div class="wrap split">
+    <div>
+      <h2 id="technology-title" class="section-title">Technology</h2>
+      <p class="section-question">What are we building, why, and what remains unproven?</p>
+    </div>
+    <div>
+      <p class="lead">Selected open-source projects and experiments. See their repositories for current status and documentation.</p>
 
-    <div class="flagship rv">
-      <div class="flagship-label">Flagship</div>
-      <div class="flagship-grid">
-        {flagship.map((f) => (
-          <div class="flagship-item">
-            <div class="fi-top">
-              <a href={f.url} target="_blank" rel="noopener" class="fi-title">{f.title}</a>
-              <span class="vbadge bp">{f.badge}</span>
-            </div>
-            <p class="fi-desc">{f.desc}</p>
-            <div class="fi-tags">
-              {f.tags.map((t) => <span class="tag">{t}</span>)}
-            </div>
-            <div class="fi-links">
-              {f.links.map((l) => (
-                <a href={l.href} target="_blank" rel="noopener" class="tag">{l.label}</a>
-              ))}
-            </div>
+      <div id="projects" class="rows">
+        {projects.map((p) => (
+          <div class="row">
+            <h3 class="sub-title"><a href={p.href}>{p.title}</a></h3>
+            <p class="stage">{p.stage}</p>
+            <p>{p.desc}</p>
           </div>
         ))}
       </div>
-    </div>
 
-    <p class="projects-intro">Tolvex, KadeDB, and SOKR above are the three I'm most invested in. Everything else is more exploratory — 110 repositories and 54 published crates in total, grouped here by theme.</p>
-    <div class="projects-grid rv">
-      {projects.map((p) => (
-        <div class="proj-card">
-          <div class="proj-top">
-            <span class="proj-cat">{p.cat}</span>
-            <span class="proj-icon">{p.icon}</span>
-          </div>
-          <div class="proj-body">
-            <a href={p.url} target="_blank" rel="noopener" class="proj-title">
-              <span class="proj-org">{p.org} /</span> {p.title}
-              {p.crate && <span class="crate-badge">crates.io</span>}
-            </a>
-            <p class="proj-desc">{p.desc}</p>
-            <div class="proj-links">
-              {p.links.map((l) => (
-                <a href={l.href} target="_blank" rel="noopener" class="tag">{l.label}</a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-    <div class="projects-more rv">
-      This covers six threads out of a bigger tangle.
-      <a href="https://github.com/SHA888" target="_blank" rel="noopener" class="tag">All repos on GitHub →</a>
-      <a href="https://crates.io/users/SHA888" target="_blank" rel="noopener" class="tag">All crates on crates.io →</a>
+      <p class="more">
+        <a href="https://github.com/SHA888">More on GitHub</a>
+      </p>
+
+      <Stack />
     </div>
   </div>
 </section>
 
 <style>
-  #projects { background: var(--panel); border-top: 1px solid var(--line); }
-
-  .flagship {
-    border: 1px solid var(--trace);
-    background: var(--void);
-    margin-bottom: 1.75rem;
-  }
-  .flagship-label {
-    font-family: 'Fragment Mono', monospace;
-    font-size: var(--fs-micro); letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--trace); padding: 0.9rem 1.75rem 0;
-  }
-  .flagship-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .flagship-item {
-    padding: 1.5rem 1.75rem 1.75rem;
-    border-right: 1px solid var(--line);
-  }
-  .flagship-item:last-child { border-right: none; }
-  .fi-top {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 0.75rem; margin-bottom: 0.75rem;
-  }
-  .fi-title {
-    font-family: 'Fragment Mono', monospace;
-    font-size: 1.25rem; color: var(--paper); text-decoration: none;
-    transition: color 0.2s;
-  }
-  .fi-title:hover { color: var(--trace); }
-  .fi-desc {
-    font-family: 'Literata', serif;
-    font-size: var(--fs-lead); color: var(--dim); line-height: 1.9;
-    margin-bottom: 1.1rem;
-  }
-  .fi-tags, .fi-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .fi-tags { margin-bottom: 0.9rem; }
-
-  .projects-intro {
-    font-family: 'Literata', serif;
-    font-size: var(--fs-body); font-style: italic; color: var(--dim);
-    max-width: 620px; margin-bottom: 2.5rem;
-  }
-
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem;
-  }
-  .proj-card {
-    background: var(--void);
-    border: 1px solid var(--line);
-    border-radius: 0;
-    overflow: hidden;
-    transition: all 0.28s;
-  }
-  .proj-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(75,190,138,0.08); }
-
-  .proj-top {
-    padding: 1.5rem 1.5rem 1rem;
-    display: flex; justify-content: space-between; align-items: flex-start;
-    border-bottom: 1px solid var(--line);
-  }
-  .proj-cat {
-    font-family: 'Fragment Mono', monospace;
-    font-size: var(--fs-micro); font-weight: 400;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    padding: 0.2rem 0.6rem; border-radius: 0;
-    background: var(--panel2); color: var(--pulse);
-    border: 1px solid rgba(74,160,196,0.2);
-  }
-  .proj-icon { font-size: 1.1rem; filter: grayscale(1) contrast(1.15) brightness(1.3); opacity: 0.75; }
-
-  .proj-body { padding: 1rem 1.5rem 1.5rem; }
-  .proj-title {
-    font-family: 'Fragment Mono', monospace;
-    font-size: var(--fs-title); font-weight: 400; color: var(--paper);
-    text-decoration: none; display: flex; align-items: baseline;
-    flex-wrap: wrap; gap: 0.3rem;
-    margin-bottom: 0.5rem; transition: color 0.2s; line-height: 1.3;
-  }
-  .proj-title:hover { color: var(--trace); }
-  .proj-org { font-weight: 400; color: var(--dim2); font-size: 0.85em; }
-
-  .crate-badge {
-    font-family: 'Fragment Mono', monospace;
-    font-size: 0.58rem; font-weight: 400;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 0.14rem 0.5rem; border-radius: 0;
-    background: rgba(74,160,196,0.1);
-    border: 1px solid var(--pulse);
-    color: var(--pulse);
-    align-self: center;
-  }
-
-  .proj-desc  { font-size: 1rem; color: var(--dim); line-height: 1.85; margin-bottom: 1rem; font-family: 'Literata', serif; }
-  .proj-links { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-
-  .projects-more {
-    margin-top: 1.75rem;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
-    font-family: 'Literata', serif; font-style: italic;
-    font-size: var(--fs-body); color: var(--dim2);
-  }
-
-  @media (max-width: 1024px) {
-    .projects-grid { grid-template-columns: 1fr 1fr; }
-    .flagship-grid { grid-template-columns: 1fr; }
-    .flagship-item { border-right: none; border-bottom: 1px solid var(--line); }
-    .flagship-item:last-child { border-bottom: none; }
-  }
-  @media (max-width: 600px) {
-    .projects-grid { grid-template-columns: 1fr; }
-  }
+  .more { margin-top: 2rem; font-weight: 700; }
 </style>

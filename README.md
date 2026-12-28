@@ -1,47 +1,60 @@
 # kresna-portfolio
 
-Personal portfolio of dr. Kresna Sucandra — built with [Astro](https://astro.build) and deployed on GitHub Pages.
+Personal website of Kresna Sucandra, built with [Astro](https://astro.build) and deployed on GitHub Pages at https://kresnasucandra.com.
 
 ## Stack
 
-- **Astro** — static site generator
-- **Vanilla CSS** — scoped per component, shared variables in `src/styles/global.css`
-- **pnpm** — package manager
-- **GitHub Pages** — deployment, via GitHub Actions (`.github/workflows/deploy.yml`)
+- **Astro 4**: static site generator
+- **Vanilla CSS**: scoped per component, shared tokens in `src/styles/global.css`
+- **pnpm 9 / Node 22**
+- **GitHub Pages**: deployed by GitHub Actions (`.github/workflows/deploy.yml`)
 
 ## Dev
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-## Build & Deploy
+## Build and deploy
 
 ```bash
 pnpm build       # outputs to dist/
+pnpm preview     # serves dist/ locally
 ```
 
-Pushing to `main` triggers the GitHub Actions workflow, which builds the site and publishes it to GitHub Pages automatically. Live at https://sha888.github.io/kresna-sucandra/.
+Pushing to `main` publishes to the live site immediately. Work on a branch and review the built output before merging.
 
 ## Structure
 
 ```
+public/
+├── CNAME               # custom domain, do not remove
+├── favicon.svg
+└── fonts/              # self-hosted fonts and their licences
 src/
-├── layouts/
-│   └── Base.astro          # nav, telemetry trace, footer, fonts, scroll JS
+├── layouts/Base.astro  # metadata, header, navigation, footer
 ├── components/
 │   ├── Hero.astro
-│   ├── Domains.astro       # edit domains[] array to update
-│   ├── Ventures.astro      # edit others[] array to update
-│   ├── Projects.astro      # edit flagship[]/projects[] arrays to update
-│   ├── Stack.astro         # edit cols[] array to update
+│   ├── Domains.astro   # areas-of-work index (#domains)
+│   ├── Medicine.astro  # #medicine-science
+│   ├── Projects.astro  # #technology and #projects, edit projects[]
+│   ├── Stack.astro     # #stack, rendered inside Projects
+│   ├── Ventures.astro  # #enterprise and #ventures
+│   ├── Arts.astro      # #arts-humanities
 │   ├── About.astro
 │   └── Contact.astro
-├── styles/
-│   └── global.css          # CSS variables, type scale, shared classes
-└── pages/
-    └── index.astro         # assembles components, nothing else
+├── styles/global.css   # fonts, colour tokens, type scale, shared classes
+└── pages/index.astro   # assembles components, nothing else
 ```
 
-Content lives as typed arrays at the top of each component — no CMS, no markdown, just edit the data and redeploy.
+## Editing content
+
+- Publish a role, affiliation, number, link or project claim only after checking it at its source. If it cannot be confirmed, leave it out.
+- Project stage labels must match what the project's own repository says.
+- Keep existing section IDs working, since they may be linked from elsewhere.
+- Use the semantic colour variables (`--text`, `--link`, `--surface` and so on), not raw hex values.
+
+## Font licences
+
+Manrope and IBM Plex Sans are used under the SIL Open Font License 1.1. The licence texts are in `public/fonts/`.

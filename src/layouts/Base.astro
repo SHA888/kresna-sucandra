@@ -1,136 +1,156 @@
 ---
+import '../styles/global.css';
+
 export interface Props {
   title?: string;
   description?: string;
 }
 
 const {
-  title = 'dr. Kresna Sucandra — Physician · Builder · Researcher',
-  description = 'Anesthesiologist, intensivist, and systems engineer based in Denpasar, Bali.',
+  title = 'Kresna Sucandra | Critical care physician and technology builder',
+  description = "I'm a critical care physician and technology builder based in Bali, exploring the intersections of medicine, science, enterprise and the arts.",
 } = Astro.props;
 
-const TRACE_PATH = 'M0 16 H54 L62 3 L70 29 L78 16 H150 L158 8 L166 24 L174 16 H250 L256 10 L262 22 L268 16 H400';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+const nav = [
+  { href: '#medicine-science', label: 'Medicine & Science' },
+  { href: '#technology', label: 'Technology' },
+  { href: '#enterprise', label: 'Enterprise' },
+  { href: '#arts-humanities', label: 'Arts & Humanities' },
+  { href: '#about', label: 'About' },
+  { href: '#contact', label: 'Contact' },
+];
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content={description} />
   <title>{title}</title>
-  <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.svg`} />
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta name="theme-color" content="#102B26" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preload" href="/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin />
 </head>
-<body>
+<body data-theme="light">
 
-<nav>
-  <a href="#hero" class="nav-mark">dr. <i>Kresna</i> Sucandra</a>
-  <ul class="nav-links">
-    <li><a href="#domains">Domains</a></li>
-    <li><a href="#ventures">Ventures</a></li>
-    <li><a href="#projects">Open Source</a></li>
-    <li><a href="#about">About</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
+<a href="#main" class="skip">Skip to main content</a>
 
-<div class="telemetry" aria-hidden="true">
-  <svg class="telemetry-track" viewBox="0 0 400 32" preserveAspectRatio="none"><path d={TRACE_PATH} /></svg>
-  <svg class="telemetry-track" viewBox="0 0 400 32" preserveAspectRatio="none"><path d={TRACE_PATH} /></svg>
-</div>
+<header class="site-header" data-theme="dark">
+  <div class="wrap header-in">
+    <a href="#hero" class="wordmark">Kresna Sucandra</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Main">
+      <ul>
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
 
-<slot />
+<script is:inline>
+  // Collapses the nav behind a button on narrow screens. Without JS the full list stays visible.
+  (() => {
+    const header = document.querySelector('.site-header');
+    const btn = header.querySelector('.menu-btn');
+    const setOpen = (open) => {
+      btn.setAttribute('aria-expanded', String(open));
+      header.classList.toggle('open', open);
+    };
+    header.classList.add('js');
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    header.querySelector('nav').addEventListener('click', (e) => {
+      const link = e.target.closest('a');
+      if (!link || !header.classList.contains('open')) return;
+      setOpen(false);
+      // The link is now hidden, so move focus to the section heading once the browser has followed the anchor.
+      const heading = document.querySelector(link.hash).querySelector('h2');
+      heading.tabIndex = -1;
+      setTimeout(() => heading.focus({ preventScroll: true }));
+    });
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header.classList.contains('open')) { setOpen(false); btn.focus(); }
+    });
+  })();
+</script>
 
-<footer>
-  <span class="fc">© 2026 dr. Kresna Sucandra, SpAn-TI, Subsp.T.I.(K) · All rights reserved.</span>
-  <span class="ft">From Bali, world.</span>
+<main id="main" tabindex="-1">
+  <slot />
+</main>
+
+<footer class="site-footer" data-theme="dark">
+  <div class="wrap footer-in">
+    <p>© {new Date().getFullYear()} Kresna Sucandra</p>
+    <a href="#hero">Back to top</a>
+  </div>
 </footer>
 
 </body>
 </html>
 
-<style is:global>
-  @import '../styles/global.css';
+<style>
+  .skip {
+    position: fixed; top: 0.5rem; left: 0.5rem; z-index: 300;
+    padding: 0.75rem 1.25rem;
+    background: var(--krs-mint); color: var(--krs-forest);
+    font-weight: 700; border-radius: var(--krs-radius-small);
+    transform: translateY(-200%);
+  }
+  .skip:focus { transform: none; outline-color: var(--krs-paper); }
 
-  /* ─── NAV ─── */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 0 3.5rem;
-    height: 60px;
-    background: rgba(10,13,12,0.82);
-    backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--line);
+  .site-header { background: var(--surface); border-bottom: 1px solid var(--rule); z-index: 200; }
+  .header-in {
+    min-height: var(--header-h);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.5rem 1rem; padding-block: 0.75rem;
   }
-  .nav-mark {
-    font-family: 'Fragment Mono', monospace;
-    font-size: 0.92rem; font-weight: 400;
-    color: var(--paper); letter-spacing: 0.01em; text-decoration: none;
+  .wordmark {
+    font-family: var(--krs-display); font-weight: 700; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+    letter-spacing: -0.01em; color: var(--text); text-decoration: none; white-space: nowrap;
   }
-  .nav-mark i { font-style: italic; color: var(--trace); }
-  .nav-links { list-style: none; display: flex; gap: 2.25rem; }
-  .nav-links a {
-    font-family: 'Fragment Mono', monospace;
-    font-size: var(--fs-ui); font-weight: 400;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--dim); text-decoration: none; transition: color 0.2s;
+  nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  nav a {
+    display: block; padding-block: 0.5rem;
+    font-size: var(--fs-label); color: var(--secondary-text); text-decoration: none;
   }
-  .nav-links a:hover, .nav-links a.on { color: var(--trace); }
+  nav a:hover { color: var(--link); text-decoration: underline; }
 
-  /* ─── TELEMETRY: signature live trace, sweeping under the nav ─── */
-  .telemetry {
-    position: fixed; top: 60px; left: 0; right: 0; z-index: 150;
-    height: 17px; overflow: hidden; display: flex;
-    background: rgba(10,13,12,0.82);
-    border-bottom: 1px solid var(--line);
-    opacity: 0.32; pointer-events: none;
-    animation: sweep 13s linear infinite;
-  }
-  .telemetry-track { flex-shrink: 0; width: 400px; height: 100%; display: block; }
-  .telemetry-track path { fill: none; stroke: var(--trace); stroke-width: 1.1; }
-  @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(-400px); } }
-  @media (prefers-reduced-motion: reduce) { .telemetry { animation: none; } }
+  .menu-btn { display: none; }
 
-  /* ─── FOOTER ─── */
-  footer {
-    background: var(--panel);
-    border-top: 1px solid var(--line);
-    padding: 1.4rem 3.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .js.site-header { position: sticky; top: 0; }
+  @media (max-width: 61.99rem) {
+    .js .menu-btn {
+      display: block; padding: 0.55rem 1rem;
+      font: 700 1rem/1.35 var(--krs-body);
+      color: var(--link); background: transparent; cursor: pointer;
+      border: 2px solid var(--link); border-radius: var(--krs-radius-small);
+    }
+    .js nav { display: none; }
+    .js.open nav {
+      display: block; flex-basis: 100%;
+      max-height: calc(100vh - var(--header-h)); overflow-y: auto;
+    }
+    .js.open nav ul { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+    .js.open nav a {
+      padding: 0.8rem 0.25rem; font-size: 1.0625rem;
+      border-top: 1px solid var(--rule); color: var(--text);
+    }
+    .js.open nav a:focus-visible { outline-offset: -3px; }
   }
-  .fc { font-family: 'Fragment Mono', monospace; font-size: var(--fs-micro); color: var(--dim2); letter-spacing: 0.02em; }
-  .ft {
-    font-family: 'Literata', serif;
-    font-size: var(--fs-ui); font-style: italic;
-    color: var(--dim2);
+  @media (min-width: 62rem) {
+    .site-header { position: sticky; top: 0; }
   }
 
-  @media (max-width: 1024px) {
-    nav { padding: 0 1.75rem; }
-    .nav-links { display: none; }
-    footer { padding: 1.4rem 1.75rem; }
-  }
-  @media (max-width: 600px) {
-    footer { flex-direction: column; gap: 0.4rem; text-align: center; }
-    .telemetry { display: none; }
+  .site-footer { background: var(--background); color: var(--secondary-text); font-size: var(--fs-label); }
+  .footer-in {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;
+    padding-block: 1.75rem;
   }
 </style>
-
-<script>
-  // Scroll reveal
-  const obs = new IntersectionObserver(
-    (es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add('on'); }),
-    { threshold: 0.06, rootMargin: '0px 0px -40px 0px' }
-  );
-  document.querySelectorAll('.rv').forEach((el) => obs.observe(el));
-
-  // Active nav link
-  const secs = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-links a');
-  window.addEventListener('scroll', () => {
-    let cur = '';
-    secs.forEach((s) => { if (window.scrollY >= (s as HTMLElement).offsetTop - 200) cur = s.id; });
-    navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${cur}`));
-  }, { passive: true });
-</script>
