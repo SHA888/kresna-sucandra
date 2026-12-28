@@ -37,7 +37,8 @@ src/
 ├── components/
 │   ├── Hero.astro
 │   ├── Domains.astro   # areas-of-work index (#domains)
-│   ├── Medicine.astro  # #medicine-science
+│   ├── Medicine.astro  # #medicine and legacy #medicine-science
+│   ├── Science.astro   # #science
 │   ├── Projects.astro  # #technology and #projects, edit projects[]
 │   ├── Stack.astro     # #stack, rendered inside Projects
 │   ├── Ventures.astro  # #enterprise and #ventures
