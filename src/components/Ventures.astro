@@ -1,143 +1,16 @@
----
-const others = [
-  {
-    title: 'Pullstar Teknologi Indonesia',
-    role: 'Founding Partner · since 2022',
-    desc: 'An IT services company I co-founded, outside healthcare — straightforward software delivery for clients.',
-    badge: 'ba', badgeLabel: 'Active',
-  },
-  {
-    title: 'UbudCare',
-    role: 'Founding Partner · since 2014',
-    desc: "A group of medical clinics in Bali — my longest-running venture, and where I first learned healthcare infrastructure and practicing medicine aren't separate jobs.",
-    badge: 'ba', badgeLabel: 'Active',
-  },
-  {
-    title: 'Cyborg Network',
-    role: 'Advisor · previously Founder & CTO',
-    desc: 'An edge-AI and blockchain project. I founded and ran it as CTO, then stepped back to advisor in 2024.',
-    badge: 'bp', badgeLabel: 'Advisor',
-  },
-];
----
-<section id="ventures">
-  <div class="sw">
-    <div class="label">Ventures</div>
-    <h2 class="display display-sm">What I've built<br /><em>outside the ICU.</em></h2>
-
-    <div class="venture-feature rv">
-      <div class="vf-body">
-        <div class="vf-desc">
-          <p>Junaidi.AI is an AI-education ecosystem for Indonesian healthcare workers — I'm co-founder and CTO. Junaidi Academy, the flagship product, spans four pillars: MedResearch, MedAssistant (JUNA), MedBusiness (JUMEDIC), and MedFinance.</p>
-          <p>Founded 2025. Already past 1,000 trainees and a 450-person community.</p>
-        </div>
-        <div class="vf-links">
-          <a href="https://junaidi-ai.com/" target="_blank" rel="noopener" class="btn-primary">Visit Junaidi.AI →</a>
-          <span class="vbadge ba">Active</span>
-        </div>
-      </div>
-      <div class="vf-tags">
-        <span class="tag">AI</span>
-        <span class="tag">Healthcare Education</span>
-        <span class="tag">MedResearch</span>
-        <span class="tag">MedAssistant</span>
-        <span class="tag">MedBusiness</span>
-        <span class="tag">MedFinance</span>
-        <span class="tag">Indonesia</span>
-      </div>
+<section id="enterprise" class="section" data-theme="light" aria-labelledby="enterprise-title">
+  <div id="ventures" class="wrap split">
+    <div>
+      <h2 id="enterprise-title" class="section-title">Enterprise</h2>
+      <p class="section-question">What problem is being addressed, and for whom?</p>
     </div>
-
-    <div class="others-grid rv">
-      {others.map((v) => (
-        <div class="other-card">
-          <div class="other-top">
-            <div class="other-title">{v.title}</div>
-            <span class={`vbadge ${v.badge}`}>{v.badgeLabel}</span>
-          </div>
-          <div class="other-role">{v.role}</div>
-          <p class="other-desc">{v.desc}</p>
-        </div>
-      ))}
+    <div>
+      <p class="lead">I'm interested in the distance between an idea and something that can be used responsibly in the real world.</p>
+      <p class="lead muted follow">In healthcare, that means testing whether a product fits the workflow and needs of the people meant to use it.</p>
     </div>
   </div>
 </section>
 
 <style>
-  #ventures { background: var(--void); border-top: 1px solid var(--line); }
-
-  .venture-feature {
-    border: 1px solid var(--line);
-    border-radius: 0;
-    background: var(--panel);
-    overflow: hidden;
-    transition: box-shadow 0.25s;
-  }
-  .venture-feature:hover { box-shadow: 0 8px 32px rgba(75,190,138,0.06); }
-
-  .vf-body {
-    padding: 2.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 3rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .vf-desc p {
-    font-family: 'Literata', serif;
-    font-size: var(--fs-lead); color: var(--dim); line-height: 1.9;
-    max-width: 580px;
-  }
-  .vf-desc p + p { margin-top: 0.75rem; }
-
-  .vf-links {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 1rem;
-    flex-shrink: 0;
-  }
-
-  .vf-tags {
-    padding: 1.25rem 2.5rem;
-    display: flex; flex-wrap: wrap; gap: 0.45rem;
-    background: var(--panel2);
-  }
-
-  .others-grid {
-    margin-top: 1.25rem;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem;
-  }
-  .other-card {
-    padding: 1.75rem;
-    background: var(--panel);
-    border: 1px solid var(--line);
-  }
-  .other-top {
-    display: flex; align-items: flex-start; justify-content: space-between;
-    gap: 0.75rem; margin-bottom: 0.5rem;
-  }
-  .other-title {
-    font-family: 'Fragment Mono', monospace;
-    font-size: var(--fs-title); color: var(--paper); line-height: 1.3;
-  }
-  .other-role {
-    font-family: 'Fragment Mono', monospace;
-    font-size: var(--fs-micro); letter-spacing: 0.05em;
-    color: var(--dim2); margin-bottom: 0.9rem;
-  }
-  .other-desc {
-    font-family: 'Literata', serif;
-    font-size: var(--fs-body); color: var(--dim); line-height: 1.8;
-  }
-
-  @media (max-width: 1024px) {
-    .vf-body { flex-direction: column; align-items: flex-start; }
-    .vf-links { align-items: flex-start; }
-    .others-grid { grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 600px) {
-    .others-grid { grid-template-columns: 1fr; }
-  }
+  .follow { margin-top: 1.25rem; }
 </style>
