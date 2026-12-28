@@ -1,8 +1,8 @@
 ---
 const ventures = [
-  { name: 'Ubudcare', href: 'https://ubudcare.com' },
-  { name: 'Junaidi AI', href: 'https://junaidi-ai.com' },
-  { name: 'Pullstar', href: 'https://www.instagram.com/pullstar.io' },
+  { name: 'UbudCare', href: 'https://ubudcare.com', desc: 'A network of medical clinics providing healthcare and wellness services in Bali.' },
+  { name: 'Junaidi AI', href: 'https://junaidi-ai.com', desc: 'An AI ecosystem supporting education, research and professional workflows for healthcare professionals.' },
+  { name: 'Pullstar', href: 'https://www.instagram.com/pullstar.io', desc: 'A Bali-based IT services company.' },
 ];
 ---
 <section id="enterprise" class="section" data-theme="light" aria-labelledby="enterprise-title">
@@ -18,6 +18,7 @@ const ventures = [
         {ventures.map((v) => (
           <div class="row">
             <h3 class="sub-title"><a href={v.href}>{v.name}</a></h3>
+            <p>{v.desc}</p>
           </div>
         ))}
       </div>

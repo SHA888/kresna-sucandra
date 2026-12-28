@@ -14,7 +14,8 @@ const {
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 const nav = [
-  { href: '#medicine-science', label: 'Medicine & Science' },
+  { href: '#medicine', label: 'Medicine' },
+  { href: '#science', label: 'Science' },
   { href: '#technology', label: 'Technology' },
   { href: '#enterprise', label: 'Enterprise' },
   { href: '#arts-humanities', label: 'Arts & Humanities' },
@@ -143,6 +144,10 @@ const nav = [
       border-top: 1px solid var(--rule); color: var(--text);
     }
     .js.open nav a:focus-visible { outline-offset: -3px; }
+  }
+  /* Phones held sideways: two columns, so the open menu fits without scrolling. */
+  @media (min-width: 30rem) and (max-width: 61.99rem) and (max-height: 30rem) {
+    .js.open nav ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
   }
   @media (min-width: 62rem) {
     .site-header { position: sticky; top: 0; }

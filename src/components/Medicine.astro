@@ -1,22 +1,53 @@
-<section id="medicine-science" class="section" data-theme="light" aria-labelledby="medicine-title">
-  <div class="wrap split">
+---
+const groups = [
+  {
+    title: 'Clinical practice',
+    items: [
+      { place: 'RSUP Prof. Dr. I.G.N.G. Ngoerah', role: 'Anesthesiologist & Intensivist' },
+      { place: 'Siloam Hospitals Denpasar', role: 'Intensivist' },
+      { place: 'Bali International Hospital', role: 'Anesthesiologist & Intensivist' },
+    ],
+  },
+  {
+    title: 'Medical education',
+    items: [
+      { place: 'Faculty of Medicine, Universitas Udayana', role: 'Lecturer' },
+      { place: 'Critical Care Fellowship, RSUP Prof. Ngoerah', role: 'Study Program Coordinator' },
+    ],
+  },
+];
+---
+<section id="medicine" class="section" data-theme="light" aria-labelledby="medicine-title">
+  <!-- #medicine-science keeps links to the former combined section working. -->
+  <div id="medicine-science" class="wrap split">
     <div>
-      <h2 id="medicine-title" class="section-title">Medicine &amp; Science</h2>
-      <p class="section-question">What have we learned, and how strong is the evidence?</p>
+      <h2 id="medicine-title" class="section-title">Medicine</h2>
+      <p class="section-question">Clinical practice and medical education.</p>
     </div>
     <div>
       <p class="lead">Anesthesiology and intensive care are my clinical foundation, and the starting point for the questions I bring to research and technology.</p>
-      <div class="rows">
-        <div class="row">
-          <h3 class="sub-title">Scientific inquiry</h3>
-          <p>I try to separate evidence, interpretation and hypothesis. A promising result in one dataset should be validated externally before it guides patient care.</p>
+      {groups.map((g) => (
+        <div class="group">
+          <h3 class="sub-title">{g.title}</h3>
+          <dl>
+            {g.items.map((i) => (
+              <div class="row">
+                <dt>{i.place}</dt>
+                <dd>{i.role}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <div class="row">
-          <h3 class="sub-title"><a href="https://github.com/SHA888/clinical-rs">clinical-rs</a></h3>
-          <p class="stage">Open source, early release</p>
-          <p>Composable Rust crates for clinical data engineering, including medical terminologies, MIMIC data pipelines and ML-ready task windows.</p>
-        </div>
-      </div>
+      ))}
     </div>
   </div>
 </section>
+
+<style>
+  #medicine-science { scroll-margin-top: 2rem; }
+  .group { margin-top: 2.5rem; }
+  dl { margin-top: 1rem; }
+  .row { padding-block: 1rem; }
+  dt { font-weight: 700; }
+  dd { color: var(--secondary-text); }
+</style>

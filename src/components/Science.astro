@@ -1,0 +1,45 @@
+---
+// Type, version, year and credit must match each Zenodo record.
+const works = [
+  {
+    title: 'Composable Future: An Algebraic Theory of Paradigmatic Transitions',
+    href: 'https://doi.org/10.5281/zenodo.20250638',
+    type: 'Preprint · v0.2 · 2026',
+    desc: 'A proposed formal framework for representing paradigm changes through composable algebraic structures.',
+  },
+  {
+    title: 'Lean 4 Mechanization of Composable Future',
+    href: 'https://doi.org/10.5281/zenodo.20300703',
+    type: 'Research software · code-v0.2 · 2026',
+    desc: 'Companion mechanization of the theoretical framework using the Lean 4 proof assistant.',
+  },
+  {
+    title: 'Apodokimos: A Decentralized Epistemic Contribution Graph for Scientific Claim Evaluation',
+    href: 'https://doi.org/10.5281/zenodo.19763292',
+    type: 'Working paper · wp-v0.2 · 2026',
+    desc: 'A proposed decentralized protocol for evaluating scientific claims at the claim level.',
+    credit: 'Apodokimos Contributors',
+  },
+];
+---
+<section id="science" class="section" data-theme="light" aria-labelledby="science-title">
+  <div class="wrap split">
+    <div>
+      <h2 id="science-title" class="section-title">Science</h2>
+      <p class="section-question">What have we learned, and how strong is the evidence?</p>
+    </div>
+    <div>
+      <p class="lead">I try to separate evidence, interpretation and hypothesis. A promising result in one dataset should be validated externally before it guides patient care.</p>
+      <div class="rows">
+        {works.map((w) => (
+          <div class="row">
+            <h3 class="sub-title"><a href={w.href}>{w.title}</a></h3>
+            <p class="stage">{w.type}</p>
+            <p>{w.desc}</p>
+            {w.credit && <p>Credit: {w.credit}.</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

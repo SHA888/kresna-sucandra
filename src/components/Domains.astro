@@ -1,8 +1,9 @@
 ---
 const pillars = [
-  { href: '#medicine-science', title: 'Medicine & Science', desc: 'Intensive care, research and scientific method.' },
-  { href: '#technology', title: 'Technology', desc: 'Open-source systems, AI and prototypes.' },
-  { href: '#enterprise', title: 'Enterprise', desc: 'Healthcare ventures, implementation and product decisions.' },
+  { href: '#medicine', title: 'Medicine', desc: 'Clinical practice and medical education.' },
+  { href: '#science', title: 'Science', desc: 'Scientific inquiry, theory and research.' },
+  { href: '#technology', title: 'Technology', desc: 'Open-source engineering, AI and systems.' },
+  { href: '#enterprise', title: 'Enterprise', desc: 'Healthcare, AI and technology ventures.' },
   { href: '#arts-humanities', title: 'Arts & Humanities', desc: 'Music, fiction and cultural heritage.' },
 ];
 ---
@@ -22,7 +23,10 @@ const pillars = [
 
 <style>
   #domains { padding-block: clamp(3rem, 6vw, 4.5rem); }
-  .pillars { display: grid; gap: 1.75rem 2rem; margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .pillars { display: grid; gap: 1.75rem 2rem; margin-top: 2rem; }
+  @media (min-width: 30rem) { .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 48rem) { .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 75rem) { .pillars { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   li { border-top: 1px solid var(--rule); padding-top: 1.25rem; }
   p { margin-top: 0.4rem; }
 </style>
