@@ -97,8 +97,11 @@ ul, dl { list-style: none; }
 .wrap { max-width: 76rem; margin: 0 auto; padding-inline: clamp(1.25rem, 5vw, 3.5rem); }
 .section { background: var(--background); padding-block: clamp(4rem, 8vw, 6.5rem); }
 .section.on-surface { background: var(--surface); }
-.section[data-theme='light'] + .section[data-theme='light'] { padding-top: 0; }
-.section[data-theme='light'] + .section[data-theme='light'] .split::before {
+/* Compact consecutive light sections only when their surfaces match. */
+.section[data-theme='light']:not(.on-surface) + .section[data-theme='light']:not(.on-surface),
+.section[data-theme='light'].on-surface + .section[data-theme='light'].on-surface { padding-top: 0; }
+.section[data-theme='light']:not(.on-surface) + .section[data-theme='light']:not(.on-surface) .split::before,
+.section[data-theme='light'].on-surface + .section[data-theme='light'].on-surface .split::before {
   content: '';
   grid-column: 1 / -1;
   border-top: 1px solid var(--rule);
