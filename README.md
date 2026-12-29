@@ -31,6 +31,7 @@ Pushing to `main` publishes to the live site immediately. Work on a branch and r
 public/
 ├── CNAME               # custom domain, do not remove
 ├── favicon.svg
+├── images/             # approved portrait, used unmodified
 └── fonts/              # self-hosted fonts and their licences
 src/
 ├── layouts/Base.astro  # metadata, header, navigation, footer

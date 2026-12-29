@@ -1,8 +1,11 @@
 <section id="hero" class="section" data-theme="dark" aria-labelledby="hero-name">
   <div class="wrap split">
-    <div>
-      <h1 id="hero-name">Kresna Sucandra</h1>
-      <p class="descriptor">Critical care physician and technology builder.</p>
+    <div class="identity">
+      <div>
+        <h1 id="hero-name">Kresna Sucandra</h1>
+        <p class="descriptor">Critical care physician and technology builder.</p>
+      </div>
+      <img class="portrait" src="/images/kresna-sucandra-portrait.webp" width="1075" height="1463" alt="Kresna Sucandra wearing a white coat, grey shirt and red tie" fetchpriority="high" />
     </div>
     <div>
       <p class="credo">
@@ -20,7 +23,14 @@
 </section>
 
 <style>
-  #hero { padding-block: clamp(3rem, 11vw, 9rem); }
+  #hero { padding-block: clamp(3rem, 8vw, 6rem); }
+  /* Small screens: portrait beside the name, so the credo stays near the top. Wide screens: below it. */
+  .identity { display: grid; grid-template-columns: minmax(0, 1fr) clamp(6.5rem, 28vw, 12rem); gap: 1.25rem; align-items: center; }
+  .portrait { display: block; width: 100%; height: auto; border-radius: var(--krs-radius-medium); }
+  @media (min-width: 60rem) {
+    .identity { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .portrait { max-width: 18rem; }
+  }
   h1 { font-size: var(--fs-name); line-height: 1.15; letter-spacing: -0.015em; }
   .descriptor { margin-top: 0.75rem; font-size: var(--fs-lead); line-height: 1.45; color: var(--secondary-text); max-width: 20rem; }
   .credo {
