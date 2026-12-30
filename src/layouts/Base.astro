@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AnalyticsNotice from '../components/AnalyticsNotice.astro';
 
 export interface Props {
   title?: string;
@@ -12,6 +13,9 @@ const {
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+// Sections live on the homepage, so other pages link back to it.
+const home = Astro.url.pathname === '/' ? '' : '/';
 
 const nav = [
   { href: '#medicine', label: 'Medicine' },
@@ -44,13 +48,15 @@ const nav = [
 
 <a href="#main" class="skip">Skip to main content</a>
 
+<AnalyticsNotice />
+
 <header class="site-header" data-theme="dark">
   <div class="wrap header-in">
-    <a href="#hero" class="wordmark">Kresna Sucandra</a>
+    <a href={`${home}#hero`} class="wordmark">Kresna Sucandra</a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" aria-label="Main">
       <ul>
-        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        {nav.map((n) => <li><a href={home + n.href}>{n.label}</a></li>)}
       </ul>
     </nav>
   </div>
@@ -72,7 +78,8 @@ const nav = [
       if (!link || !header.classList.contains('open')) return;
       setOpen(false);
       // The link is now hidden, so move focus to the section heading once the browser has followed the anchor.
-      const heading = document.querySelector(link.hash).querySelector('h2');
+      const heading = document.querySelector(link.hash)?.querySelector('h2');
+      if (!heading) return;
       heading.tabIndex = -1;
       setTimeout(() => heading.focus({ preventScroll: true }));
     });
@@ -89,20 +96,124 @@ const nav = [
 <footer class="site-footer" data-theme="dark">
   <div class="wrap footer-in">
     <p>© {new Date().getFullYear()} Kresna Sucandra</p>
-    <a href="#hero">Back to top</a>
+    <a href="/privacy/">Privacy Policy</a>
+    <button type="button" id="analytics-prefs" aria-expanded="false" aria-controls="analytics-notice" hidden>Analytics preferences</button>
+    <a href={home ? '#main' : '#hero'}>Back to top</a>
+    <p id="analytics-status" role="status"></p>
   </div>
 </footer>
 
 <script is:inline>
-  // Metricool page-view analytics. Production hostname only, so dev, previews and local builds send nothing.
-  // The hash is a public site identifier, not a secret.
-  if (location.hostname === 'kresnasucandra.com') {
-    const tracker = document.createElement('script');
-    tracker.src = 'https://tracker.metricool.com/resources/be.js';
-    tracker.async = true;
-    tracker.onload = () => window.beTracker?.t({ hash: 'c1572c3c6fb09b7d4c940ab507448e5' });
-    document.head.appendChild(tracker);
-  }
+  // Optional Metricool page-view analytics. Off until the visitor allows it, and only on the production hostname.
+  (() => {
+    const KEY = 'krs-analytics';
+    const VERSION = 1; // Raise when the policy changes materially, so visitors are asked again.
+    const MAX_AGE = 180 * 24 * 60 * 60 * 1000;
+    const HASH = 'c1572c3c6fb09b7d4c940ab507448e5'; // Public site identifier, not a secret.
+    const messages = {
+      en: {
+        allow: 'Analytics allowed.',
+        decline: 'Analytics off.',
+        sent: 'Analytics off. Page views already sent cannot be recalled.',
+        blocked: 'Your browser did not save this choice, so analytics stays off.',
+      },
+      id: {
+        allow: 'Analitik diizinkan.',
+        decline: 'Analitik nonaktif.',
+        sent: 'Analitik nonaktif. Kunjungan halaman yang sudah terkirim tidak dapat ditarik kembali.',
+        blocked: 'Peramban Anda tidak menyimpan pilihan ini, jadi analitik tetap nonaktif.',
+      },
+    };
+    const notice = document.getElementById('analytics-notice');
+    const prefs = document.getElementById('analytics-prefs');
+    const status = document.getElementById('analytics-status');
+    let loader = null;
+    let sent = false;
+
+    // Missing, malformed, outdated, expired or unreadable preferences all count as no choice.
+    const read = () => {
+      try {
+        const { v, choice, at } = JSON.parse(localStorage.getItem(KEY));
+        const age = Date.now() - at;
+        return v === VERSION && ['allow', 'decline'].includes(choice) && age >= 0 && age < MAX_AGE ? choice : null;
+      } catch { return null; }
+    };
+    const save = (choice) => {
+      try {
+        localStorage.removeItem(KEY); // First, so a failed write can never leave an old "allow" behind.
+        localStorage.setItem(KEY, JSON.stringify({ v: VERSION, choice, at: Date.now() }));
+      } catch {}
+      return read() === choice;
+    };
+    const canStore = () => {
+      try { localStorage.getItem(KEY); return true; } catch { return false; }
+    };
+
+    // Metricool always sends the full page URL and referrer, so skip visits where either could carry personal data.
+    const urlIsPlain = () => !location.search && !document.referrer.includes('?')
+      && (!location.hash || document.getElementById(location.hash.slice(1)) !== null);
+    const permitted = () => location.hostname === 'kresnasucandra.com' && read() === 'allow' && urlIsPlain();
+
+    // Checked again here because the choice can change while the script is loading.
+    const send = () => {
+      if (sent || !permitted()) return;
+      try {
+        if (typeof window.beTracker?.t !== 'function') return;
+        sent = true;
+        window.beTracker.t({ hash: HASH });
+      } catch {}
+    };
+    const load = () => {
+      if (loader || !permitted()) return;
+      loader = document.createElement('script');
+      loader.src = 'https://tracker.metricool.com/resources/be.js';
+      loader.async = true;
+      loader.onload = send;
+      document.head.appendChild(loader);
+    };
+
+    const show = (open) => {
+      notice.hidden = !open;
+      prefs.setAttribute('aria-expanded', String(open));
+    };
+    const close = () => {
+      const reopened = 'reopened' in notice.dataset;
+      show(false);
+      (reopened ? prefs : document.getElementById('main')).focus({ preventScroll: true });
+    };
+
+    notice.dataset.lang = navigator.language.toLowerCase().startsWith('id') ? 'id' : 'en';
+    notice.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.switch) {
+        notice.dataset.lang = btn.dataset.switch;
+        notice.querySelector(`[lang="${btn.dataset.switch}"] .switch`).focus();
+        return;
+      }
+      const { choice } = btn.dataset;
+      const saved = save(choice);
+      if (choice === 'allow') { load(); send(); }
+      status.lang = notice.dataset.lang;
+      status.textContent = messages[notice.dataset.lang][!saved ? 'blocked' : choice === 'decline' && sent ? 'sent' : choice];
+      close();
+    });
+    notice.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    prefs.addEventListener('click', () => {
+      if (!notice.hidden) return close();
+      notice.dataset.reopened = '';
+      show(true);
+      notice.querySelector(`[lang="${notice.dataset.lang}"] [data-choice]`).focus();
+    });
+    // Reserves space for the notice, so it never hides the footer or a focused link.
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--notice-h', `${notice.offsetHeight}px`);
+    }).observe(notice);
+
+    prefs.hidden = false;
+    if (read() === null && canStore()) show(true);
+    load();
+  })();
 </script>
 
 </body>
@@ -157,6 +268,9 @@ const nav = [
     }
     .js.open nav a:focus-visible { outline-offset: -3px; }
   }
+  @media (max-width: 61.99rem) and (min-height: 30rem) {
+    .js.open nav { max-height: calc(100vh - var(--header-h) - var(--notice-h, 0px)); }
+  }
   /* Phones held sideways: two columns, so the open menu fits without scrolling. */
   @media (min-width: 30rem) and (max-width: 61.99rem) and (max-height: 30rem) {
     .js.open nav ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
@@ -169,5 +283,13 @@ const nav = [
   .footer-in {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;
     padding-block: 1.75rem;
+  }
+  .footer-in button { font: inherit; color: var(--link); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  .footer-in button:hover { text-decoration-thickness: 2px; }
+  .footer-in [role='status'] { flex-basis: 100%; }
+  .footer-in [role='status']:empty { display: none; }
+  @media (min-height: 30rem) {
+    .site-footer { padding-bottom: var(--notice-h, 0); }
+    :global(html) { scroll-padding-bottom: var(--notice-h, 0); }
   }
 </style>

@@ -1,0 +1,69 @@
+---
+// Behaviour lives in the inline script in Base.astro. Hidden unless that script shows it.
+const copy = [
+  {
+    lang: 'en',
+    title: 'Website analytics',
+    text: 'I use optional, cookieless analytics to understand how visitors use this website. Your choice does not affect access to any content.',
+    again: 'Declining stops future measurement. It cannot recall page views already sent.',
+    decline: 'Decline',
+    allow: 'Allow analytics',
+    policy: 'Privacy Policy',
+    href: '/privacy/',
+    other: { lang: 'id', label: 'Bahasa Indonesia' },
+  },
+  {
+    lang: 'id',
+    title: 'Analitik situs web',
+    text: 'Saya menggunakan analitik opsional tanpa cookie untuk memahami cara pengunjung menggunakan situs web ini. Pilihan Anda tidak memengaruhi akses ke konten apa pun.',
+    again: 'Menolak akan menghentikan pengukuran selanjutnya. Kunjungan halaman yang sudah terkirim tidak dapat ditarik kembali.',
+    decline: 'Tolak',
+    allow: 'Izinkan analitik',
+    policy: 'Kebijakan Privasi',
+    href: '/privacy/#kebijakan-privasi',
+    other: { lang: 'en', label: 'English' },
+  },
+];
+---
+<section id="analytics-notice" class="notice" data-theme="light" data-lang="en" aria-label="Website analytics" hidden>
+  {copy.map((c) => (
+    <div class="wrap notice-in" lang={c.lang}>
+      <div>
+        <p><strong>{c.title}</strong> — {c.text}</p>
+        <p class="again">{c.again}</p>
+        <p class="links">
+          <a href={c.href}>{c.policy}</a>
+          <button type="button" class="switch" lang={c.other.lang} data-switch={c.other.lang}>{c.other.label}</button>
+        </p>
+      </div>
+      <div class="choices">
+        <button type="button" class="btn" data-choice="decline">{c.decline}</button>
+        <button type="button" class="btn" data-choice="allow">{c.allow}</button>
+      </div>
+    </div>
+  ))}
+</section>
+
+<style>
+  .notice {
+    background: var(--surface); border-block: 1px solid var(--rule);
+    padding-block: 1rem; font-size: var(--fs-label); line-height: 1.5;
+  }
+  .notice[hidden],
+  .notice[data-lang='en'] > [lang='id'],
+  .notice[data-lang='id'] > [lang='en'],
+  .notice:not([data-reopened]) .again { display: none; }
+  .notice-in { display: grid; gap: 0.75rem 2rem; align-items: center; }
+  .again { margin-top: 0.25rem; color: var(--secondary-text); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.25rem; }
+  .switch { font: inherit; color: var(--link); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .choices .btn { padding: 0.6rem 0.75rem; font-family: inherit; cursor: pointer; }
+  @media (min-width: 48rem) {
+    .notice-in { grid-template-columns: minmax(0, 1fr) 21rem; }
+  }
+  /* Short or heavily zoomed screens keep the notice in the page flow, so it never covers the content. */
+  @media (min-height: 30rem) {
+    .notice { position: fixed; inset: auto 0 0; z-index: 250; max-height: 60vh; overflow-y: auto; }
+  }
+</style>
