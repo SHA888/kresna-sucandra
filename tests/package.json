@@ -1,0 +1,12 @@
+{
+  "name": "kresna-portfolio-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node site.mjs && node dormant-analytics.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.66.1"
+  }
+}

@@ -13,6 +13,9 @@ const {
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
+// Sections live on the homepage, so other pages link back to it.
+const home = Astro.url.pathname === '/' ? '' : '/';
+
 const nav = [
   { href: '#medicine', label: 'Medicine' },
   { href: '#science', label: 'Science' },
@@ -46,11 +49,11 @@ const nav = [
 
 <header class="site-header" data-theme="dark">
   <div class="wrap header-in">
-    <a href="#hero" class="wordmark">Kresna Sucandra</a>
+    <a href={`${home}#hero`} class="wordmark">Kresna Sucandra</a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" aria-label="Main">
       <ul>
-        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        {nav.map((n) => <li><a href={home + n.href}>{n.label}</a></li>)}
       </ul>
     </nav>
   </div>
@@ -72,7 +75,8 @@ const nav = [
       if (!link || !header.classList.contains('open')) return;
       setOpen(false);
       // The link is now hidden, so move focus to the section heading once the browser has followed the anchor.
-      const heading = document.querySelector(link.hash).querySelector('h2');
+      const heading = document.querySelector(link.hash)?.querySelector('h2');
+      if (!heading) return;
       heading.tabIndex = -1;
       setTimeout(() => heading.focus({ preventScroll: true }));
     });
@@ -89,7 +93,8 @@ const nav = [
 <footer class="site-footer" data-theme="dark">
   <div class="wrap footer-in">
     <p>© {new Date().getFullYear()} Kresna Sucandra</p>
-    <a href="#hero">Back to top</a>
+    <a href="/privacy/">Privacy Policy</a>
+    <a href={home ? '#main' : '#hero'}>Back to top</a>
   </div>
 </footer>
 

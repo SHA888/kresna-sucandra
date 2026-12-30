@@ -25,6 +25,20 @@ pnpm preview     # serves dist/ locally
 
 Pushing to `main` publishes to the live site immediately. Work on a branch and review the built output before merging.
 
+## Browser tests
+
+The tests have their own `package.json`, so the site's dependencies and deployment are unaffected. All requests are intercepted; nothing reaches Metricool.
+
+```bash
+pnpm build
+cd tests && npm ci && npx playwright install
+npm test                 # or: node site.mjs chromium
+```
+
+## Analytics and privacy
+
+Website analytics is not enabled, and the build contains no analytics code. A reviewed implementation is kept in `dormant/analytics/`; its README lists what must be settled before it can be used. Keep both languages in `privacy.astro` in step.
+
 ## Structure
 
 ```
@@ -47,7 +61,11 @@ src/
 │   ├── About.astro
 │   └── Contact.astro
 ├── styles/global.css   # fonts, colour tokens, type scale, shared classes
-└── pages/index.astro   # assembles components, nothing else
+└── pages/
+    ├── index.astro     # assembles components, nothing else
+    └── privacy.astro   # /privacy/, English and Indonesian
+dormant/analytics/      # unused analytics code, not part of the build
+tests/                  # browser checks
 ```
 
 ## Editing content
