@@ -93,6 +93,18 @@ const nav = [
   </div>
 </footer>
 
+<script is:inline>
+  // Metricool page-view analytics. Production hostname only, so dev, previews and local builds send nothing.
+  // The hash is a public site identifier, not a secret.
+  if (location.hostname === 'kresnasucandra.com') {
+    const tracker = document.createElement('script');
+    tracker.src = 'https://tracker.metricool.com/resources/be.js';
+    tracker.async = true;
+    tracker.onload = () => window.beTracker?.t({ hash: 'c1572c3c6fb09b7d4c940ab507448e5' });
+    document.head.appendChild(tracker);
+  }
+</script>
+
 </body>
 </html>
 
