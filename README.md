@@ -32,13 +32,12 @@ The tests have their own `package.json`, so the site's dependencies and deployme
 ```bash
 pnpm build
 cd tests && npm ci && npx playwright install
-npm test                 # or: node analytics.mjs chromium
+npm test                 # or: node site.mjs chromium
 ```
 
 ## Analytics and privacy
 
-- Metricool loads only on `kresnasucandra.com`, and only after the visitor allows it. The logic is the inline script in `Base.astro`.
-- If what visitors agree to changes, update both languages in `privacy.astro` and raise `VERSION` in that script so they are asked again.
+Website analytics is not enabled, and the build contains no analytics code. A reviewed implementation is kept in `dormant/analytics/`; its README lists what must be settled before it can be used. Keep both languages in `privacy.astro` in step.
 
 ## Structure
 
@@ -49,7 +48,7 @@ public/
 ├── images/             # approved portrait, used unmodified
 └── fonts/              # self-hosted fonts and their licences
 src/
-├── layouts/Base.astro  # metadata, header, navigation, footer, analytics choice
+├── layouts/Base.astro  # metadata, header, navigation, footer
 ├── components/
 │   ├── Hero.astro
 │   ├── Domains.astro   # areas-of-work index (#domains)
@@ -60,12 +59,12 @@ src/
 │   ├── Ventures.astro  # #enterprise and #ventures
 │   ├── Arts.astro      # #arts-humanities
 │   ├── About.astro
-│   ├── Contact.astro
-│   └── AnalyticsNotice.astro  # first-visit notice and preferences
+│   └── Contact.astro
 ├── styles/global.css   # fonts, colour tokens, type scale, shared classes
 └── pages/
     ├── index.astro     # assembles components, nothing else
     └── privacy.astro   # /privacy/, English and Indonesian
+dormant/analytics/      # unused analytics code, not part of the build
 tests/                  # browser checks
 ```
 
