@@ -22,6 +22,24 @@ async function suite(browser) {
   });
   await run({ store: { [DECLINED]: ago(179 * DAY) } }, async (s) => ok('179-day-old decline: not asked, nothing external', !await s.notice() && silent(s), s.external));
 
+  // A stale, still-valid record is not evidence that a new decline was saved.
+  for (const locale of ['en-US', 'id-ID']) for (const storage of ['ok', 'frozen']) {
+    const previous = ago(179 * DAY);
+    await run({ locale, storage, store: { [DECLINED]: previous } }, async (s) => {
+      ok(`stale decline initially remembered, ${locale} ${storage}`, !await s.notice() && silent(s));
+      await s.reopen(); await s.choose('decline');
+      const value = (await s.stored())[DECLINED];
+      const failure = locale === 'id-ID' ? /tidak menyimpan/ : /did not save/;
+      ok(`new decline persistence verified, ${locale} ${storage}`,
+        (storage === 'frozen' ? value === previous : Number(value) > Number(previous))
+        && failure.test(await s.status()) === (storage === 'frozen') && silent(s), [value, await s.status()]);
+    });
+  }
+  for (const [label, age, hidden] of [['just inside', 180 * DAY - 60000, true], ['at expiry', 180 * DAY, false]]) {
+    await run({ store: { [DECLINED]: ago(age) } }, async (s) =>
+      ok(`decline expiry ${label}: correct notice and no external requests`, (await s.notice()) === !hidden && silent(s)));
+  }
+
   // Allow covers one document only.
   await run({}, async (s) => {
     await s.choose('allow');

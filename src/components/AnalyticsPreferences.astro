@@ -65,11 +65,17 @@
         return age >= 0 && age < REMEMBER;
       } catch { return false; }
     };
+    // Verify the specific write, not just the presence of an older valid record.
     const remember = (decline) => {
       try {
-        if (decline) localStorage.setItem(DECLINED, String(Date.now()));
-        else localStorage.removeItem(DECLINED);
-      } catch {}
+        if (decline) {
+          const value = String(Date.now());
+          localStorage.setItem(DECLINED, value);
+          return localStorage.getItem(DECLINED) === value;
+        }
+        localStorage.removeItem(DECLINED);
+        return localStorage.getItem(DECLINED) === null;
+      } catch { return false; }
     };
 
     // Reserves space for the notice, so it never hides the footer or a focused link.
@@ -102,14 +108,14 @@
 
     const choose = (choice) => {
       allowed = choice === 'allow'; // First, so nothing below can delay a withdrawal.
-      remember(!allowed);
+      const saved = remember(!allowed);
       if (allowed) {
         load();
         send();
         announce(permitted() ? 'allow' : 'skipped');
       } else {
         try { channel?.postMessage('decline'); } catch {}
-        announce(sent ? 'sent' : 'decline', ...(isDeclined() ? [] : ['unsaved']));
+        announce(sent ? 'sent' : 'decline', ...(saved ? [] : ['unsaved']));
       }
       close();
     };
