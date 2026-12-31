@@ -1,0 +1,151 @@
+---
+// Homepage only, inside the footer. Controls AnalyticsNotice.astro.
+---
+<button type="button" id="analytics-prefs" aria-expanded="false" aria-controls="analytics-notice" hidden>Analytics preferences</button>
+<p id="analytics-status" role="status"></p>
+
+<script is:inline>
+  // Optional Metricool page-view analytics. Consent lives only in this document's memory: it is never stored,
+  // so every page load starts with analytics off. Only a decline is remembered.
+  (() => {
+    const HASH = 'c1572c3c6fb09b7d4c940ab507448e5'; // Public site identifier, not a secret.
+    const DECLINED = 'krs-analytics-declined'; // Time of the last decline, in milliseconds.
+    const REMEMBER = 180 * 24 * 60 * 60 * 1000;
+    const messages = {
+      en: {
+        allow: 'Analytics allowed for this page view.',
+        skipped: 'Analytics allowed, but nothing is sent from this page because of its address or how you reached it.',
+        decline: 'Analytics off.',
+        sent: 'Analytics off. The page view already sent cannot be recalled.',
+        unsaved: 'Your browser did not save this choice, so you may be asked again.',
+      },
+      id: {
+        allow: 'Analitik diizinkan untuk kunjungan halaman ini.',
+        skipped: 'Analitik diizinkan, tetapi tidak ada data yang dikirim dari halaman ini karena alamatnya atau cara Anda membukanya.',
+        decline: 'Analitik nonaktif.',
+        sent: 'Analitik nonaktif. Kunjungan halaman yang sudah terkirim tidak dapat ditarik kembali.',
+        unsaved: 'Peramban Anda tidak menyimpan pilihan ini, jadi Anda mungkin akan ditanya lagi.',
+      },
+    };
+    const notice = document.getElementById('analytics-notice');
+    const prefs = document.getElementById('analytics-prefs');
+    const status = document.getElementById('analytics-status');
+    let allowed = false;
+    let loader = null;
+    let sent = false;
+
+    // Metricool always sends the full page address and referrer, so only plain ones qualify:
+    // no query, no unknown fragment, and a referrer that is empty, just a site address or our own privacy page.
+    const isPlain = () => !location.search
+      && (!location.hash || document.getElementById(location.hash.slice(1)) !== null)
+      && (/^(https?:\/\/[^/?#@]+\/?)?$/.test(document.referrer) || document.referrer === `${location.origin}/privacy/`);
+    const permitted = () => allowed && location.origin === 'https://kresnasucandra.com' && location.pathname === '/' && isPlain();
+
+    // Checked again here because permission can change while the script is loading.
+    const send = () => {
+      if (sent || !permitted()) return;
+      try {
+        if (typeof window.beTracker?.t !== 'function') return;
+        sent = true;
+        window.beTracker.t({ hash: HASH });
+      } catch {}
+    };
+    const load = () => {
+      if (loader || !permitted()) return;
+      loader = document.createElement('script');
+      loader.src = 'https://tracker.metricool.com/resources/be.js';
+      loader.async = true;
+      loader.onload = send;
+      document.head.appendChild(loader);
+    };
+
+    const isDeclined = () => {
+      try {
+        const age = Date.now() - Number(localStorage.getItem(DECLINED));
+        return age >= 0 && age < REMEMBER;
+      } catch { return false; }
+    };
+    const remember = (decline) => {
+      try {
+        if (decline) localStorage.setItem(DECLINED, String(Date.now()));
+        else localStorage.removeItem(DECLINED);
+      } catch {}
+    };
+
+    // Reserves space for the notice, so it never hides the footer or a focused link.
+    const reserve = () => document.documentElement.style.setProperty('--notice-h', `${notice.offsetHeight}px`);
+    const show = (open) => {
+      notice.hidden = !open;
+      reserve();
+      prefs.setAttribute('aria-expanded', String(open));
+    };
+    const close = () => {
+      const reopened = 'reopened' in notice.dataset;
+      show(false);
+      (reopened ? prefs : document.getElementById('main')).focus({ preventScroll: true });
+    };
+    const announce = (...keys) => {
+      status.lang = notice.dataset.lang;
+      status.textContent = keys.map((key) => messages[notice.dataset.lang][key]).join(' ');
+    };
+
+    // Best effort: tells other open homepage tabs in this browser to stop as well.
+    let channel;
+    try {
+      channel = new BroadcastChannel('krs-analytics');
+      channel.onmessage = () => {
+        allowed = false;
+        show(false);
+        announce(sent ? 'sent' : 'decline');
+      };
+    } catch {}
+
+    const choose = (choice) => {
+      allowed = choice === 'allow'; // First, so nothing below can delay a withdrawal.
+      remember(!allowed);
+      if (allowed) {
+        load();
+        send();
+        announce(permitted() ? 'allow' : 'skipped');
+      } else {
+        try { channel?.postMessage('decline'); } catch {}
+        announce(sent ? 'sent' : 'decline', ...(isDeclined() ? [] : ['unsaved']));
+      }
+      close();
+    };
+
+    notice.dataset.lang = navigator.language.toLowerCase().startsWith('id') ? 'id' : 'en';
+    notice.addEventListener('click', (e) => {
+      const { choice, switch: lang } = e.target.closest('button')?.dataset ?? {};
+      if (choice) choose(choice);
+      if (lang) {
+        notice.dataset.lang = lang;
+        notice.querySelector(`[lang="${lang}"] .switch`).focus();
+      }
+    });
+    notice.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    prefs.addEventListener('click', () => {
+      if (!notice.hidden) return close();
+      notice.dataset.reopened = '';
+      show(true);
+      notice.querySelector(`[lang="${notice.dataset.lang}"] [data-choice]`).focus();
+    });
+    // Leaving ends permission, including when the browser later restores this page from its back/forward cache.
+    addEventListener('pagehide', () => {
+      allowed = false;
+      status.textContent = '';
+    });
+    new ResizeObserver(reserve).observe(notice);
+
+    prefs.hidden = false;
+    // Visits that would not be measured are not asked.
+    if (!isDeclined() && isPlain()) show(true);
+  })();
+</script>
+
+<style>
+  button { font: inherit; color: var(--link); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  button:hover { text-decoration-thickness: 2px; }
+  [role='status'] { flex-basis: 100%; }
+  button[hidden], [role='status']:empty { display: none; }
+</style>
