@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { AxeBuilder } from '@axe-core/playwright';
-import { DECLINED, DIST, PROD, ago, ok, open, runEngines } from './harness.mjs';
+import { DIST, PROD, RECEIPT, ok, open, receipt, runEngines } from './harness.mjs';
 
 const files = fs.readdirSync(DIST, { recursive: true }).map((f) => path.join(DIST, f)).filter((f) => fs.statSync(f).isFile());
 const vendorCode = /tracker\.metricool|beTracker|c3po|c1572c3c6fb09b7d4c940ab507448e5|analytics-(notice|status)|data-choice/i;
@@ -19,7 +19,7 @@ async function suite(browser) {
 
   // The privacy page never tracks or prompts, whatever is stored or in the address.
   for (const [name, options] of Object.entries({
-    fresh: {}, 'after decline': { store: { [DECLINED]: ago(0) } }, 'old stored allow': { store: { 'krs-analytics': JSON.stringify({ v: 1, choice: 'allow', at: Date.now() }) } },
+    fresh: {}, 'after decline': { store: receipt('decline') }, 'saved allow': { store: receipt('allow') },
     'storage denied': { storage: 'denied' }, 'query string': { url: '/privacy/?email=a@example.com' }, fragment: { url: '/privacy/#kebijakan-privasi' },
   })) await run({ url: '/privacy/', ...options }, async (s) => {
     await s.page.mouse.wheel(0, 4000); await s.page.waitForTimeout(100);
@@ -33,7 +33,7 @@ async function suite(browser) {
   // Policy content.
   await run({ url: '/privacy/' }, async (s) => {
     const [en, id] = await s.page.$$eval('article', (a) => a.map((x) => x.innerText));
-    ok('policy: both languages name the processor, 36-hour limit and saved decline', [en, id].every((t) => /Metricool Software, S\.L\./.test(t) && /36 (hours|jam)/.test(t) && t.includes(DECLINED) && /180 (days|hari)/.test(t)));
+    ok('policy: both languages name the processor, 36-hour limit, receipt and age condition', [en, id].every((t) => /Metricool Software, S\.L\./.test(t) && /36 (hours|jam)/.test(t) && t.includes(RECEIPT) && t.includes('16.2') && /18 (or older|tahun atau lebih)/.test(t) && /180 (days|hari)/.test(t)));
     const shape = await s.page.$$eval('article', (a) => a.map((x) => [x.querySelectorAll('p').length, x.querySelectorAll('li').length, [...x.querySelectorAll('p a:not([href^="#"])')].map((l) => l.href).join()].join()));
     ok('policy: both languages have the same paragraphs and links', shape[0] === shape[1], shape);
     ok('policy: Indonesian part is marked as Indonesian', await s.page.getAttribute('#kebijakan-privasi', 'lang') === 'id');
@@ -65,7 +65,7 @@ async function suite(browser) {
   });
 
   // Keyboard. WebKit skips links on Tab by default, so links are focused directly.
-  await run({ store: { [DECLINED]: ago(0) } }, async (s) => {
+  await run({ store: receipt('decline') }, async (s) => {
     await s.page.focus('footer a[href="/privacy/"]'); await s.page.keyboard.press('Enter'); await s.page.waitForURL(`${PROD}/privacy/`);
     await s.page.focus('.skip'); ok('keyboard: skip link becomes visible', await s.page.evaluate(() => document.querySelector('.skip').getBoundingClientRect().top >= 0));
     await s.page.keyboard.press('Enter'); ok('keyboard: skip link reaches main', s.page.url().endsWith('#main') && !s.errors.length);
@@ -73,14 +73,14 @@ async function suite(browser) {
 
   // Layout. 320x256 is a 1280x1024 window at 400% zoom.
   for (const url of ['/', '/privacy/']) for (const [width, height] of [[320, 256], [320, 568], [390, 844], [844, 390], [768, 1024], [1440, 900]])
-    await run({ url, viewport: { width, height }, store: { [DECLINED]: ago(0) } }, async (s) => ok(`layout ${url} ${width}x${height}: no sideways scrolling, footer links do not overlap`, await s.page.evaluate(() => {
+    await run({ url, viewport: { width, height }, store: receipt('decline') }, async (s) => ok(`layout ${url} ${width}x${height}: no sideways scrolling, footer links do not overlap`, await s.page.evaluate(() => {
       const r = [...document.querySelectorAll('.footer-in > *')].map((e) => e.getBoundingClientRect());
       return document.documentElement.scrollWidth <= innerWidth
         && r.every((a, i) => r.every((b, j) => i === j || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
     })));
 
   // Accessibility.
-  for (const url of ['/', '/privacy/']) for (const width of [390, 1440]) await run({ url, viewport: { width, height: 900 }, store: { [DECLINED]: ago(0) } }, async (s) => {
+  for (const url of ['/', '/privacy/']) for (const width of [390, 1440]) await run({ url, viewport: { width, height: 900 }, store: receipt('decline') }, async (s) => {
     const { violations } = await new AxeBuilder({ page: s.page }).analyze();
     ok(`axe ${url} ${width}`, !violations.length, violations.map((v) => [v.id, v.nodes[0].target]));
   });

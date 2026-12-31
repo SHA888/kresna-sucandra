@@ -37,7 +37,7 @@ npm test                 # or: node site.mjs chromium
 
 ## Analytics and privacy
 
-- Metricool runs only on the homepage of `https://kresnasucandra.com`, and only after the visitor allows it for that page view. Permission is never stored; a decline is remembered for 180 days.
+- Metricool runs only on the homepage of `https://kresnasucandra.com`, and only after the visitor allows it for that page view. The browser keeps a receipt of the last choice for up to 180 days; it never turns analytics on.
 - The notice is `AnalyticsNotice.astro`; the preferences button and all logic are in `AnalyticsPreferences.astro`.
 - `docs/analytics-activation.md` lists what must be settled before release and how to verify or roll back.
 - If the behaviour changes, update both languages in `privacy.astro`.

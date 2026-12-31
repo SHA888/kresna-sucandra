@@ -1,11 +1,10 @@
 // Checks the homepage analytics choice. Metricool is mocked; see harness.mjs.
 // Usage: node analytics.mjs [chromium,firefox,webkit]
 import { AxeBuilder } from '@axe-core/playwright';
-import { DAY, DECLINED, PROD, ago, ok, open, runEngines } from './harness.mjs';
+import { DAY, PROD, RECEIPT, ok, open, receipt, runEngines } from './harness.mjs';
 
 const HASH = 'c1572c3c6fb09b7d4c940ab507448e5';
 const SCRIPT = 'https://tracker.metricool.com/resources/be.js';
-const OLD_ALLOW = { 'krs-analytics': JSON.stringify({ v: 1, choice: 'allow', at: Date.now() }) };
 
 async function suite(browser) {
   const run = async (options, fn) => { const s = await open(browser, options); await fn(s); await s.context.close(); };
@@ -13,32 +12,36 @@ async function suite(browser) {
 
   // No consent, including anything stored that looks like consent.
   for (const [name, options] of Object.entries({
-    'first visit': {}, 'old stored allow': { store: OLD_ALLOW }, 'allow in the decline slot': { store: { [DECLINED]: 'allow' } }, 'empty value': { store: { [DECLINED]: '' } },
-    'expired decline': { store: { [DECLINED]: ago(181 * DAY) } }, 'future-dated decline': { store: { [DECLINED]: ago(-DAY) } },
+    'first visit': {}, 'saved allow': { store: receipt('allow') }, 'nearly expired allow': { store: receipt('allow', 179 * DAY) }, 'expired allow': { store: receipt('allow', 181 * DAY) },
+    'expired decline': { store: receipt('decline', 181 * DAY) }, 'future-dated decline': { store: receipt('decline', -DAY) },
+    'malformed receipt': { store: { [RECEIPT]: '{oops' } }, 'empty receipt': { store: { [RECEIPT]: '' } }, 'null receipt': { store: { [RECEIPT]: 'null' } },
+    'saved allow, storage frozen': { store: receipt('allow'), storage: 'frozen' },
     'storage denied': { storage: 'denied' }, 'storage frozen': { storage: 'frozen' },
   })) await run(options, async (s) => {
     await s.page.mouse.wheel(0, 4000); await s.page.click('h1'); await s.page.waitForTimeout(150);
     ok(`${name}: asked, nothing external, no error`, await s.notice() && silent(s), [s.external, s.errors]);
   });
-  await run({ store: { [DECLINED]: ago(179 * DAY) } }, async (s) => ok('179-day-old decline: not asked, nothing external', !await s.notice() && silent(s), s.external));
+  await run({ store: receipt('decline', 179 * DAY) }, async (s) => ok('179-day-old decline: not asked, nothing external', !await s.notice() && silent(s), s.external));
+  for (const [label, age, kept] of [['just inside', 180 * DAY - 60000, true], ['at expiry', 180 * DAY, false]]) for (const decision of ['allow', 'decline'])
+    await run({ store: receipt(decision, age) }, async (s) => ok(`${decision} receipt ${label}: ${kept ? 'kept' : 'deleted'}, nothing external`,
+      (RECEIPT in await s.stored()) === kept && await s.notice() === !(kept && decision === 'decline') && silent(s)));
 
-  // A stale, still-valid record is not evidence that a new decline was saved.
-  for (const locale of ['en-US', 'id-ID']) for (const storage of ['ok', 'frozen']) {
-    const previous = ago(179 * DAY);
-    await run({ locale, storage, store: { [DECLINED]: previous } }, async (s) => {
-      ok(`stale decline initially remembered, ${locale} ${storage}`, !await s.notice() && silent(s));
-      await s.reopen(); await s.choose('decline');
-      const value = (await s.stored())[DECLINED];
+  // An older valid receipt is not evidence that a new choice was saved, and without a new receipt analytics stays off.
+  for (const locale of ['en-US', 'id-ID']) for (const storage of ['ok', 'frozen']) for (const choice of ['decline', 'allow']) {
+    const store = receipt(choice, 100 * DAY);
+    await run({ locale, storage, store }, async (s) => {
+      if (!await s.notice()) await s.reopen();
+      await s.choose(choice);
+      const saved = (await s.stored())[RECEIPT] !== store[RECEIPT];
       const failure = locale === 'id-ID' ? /tidak menyimpan/ : /did not save/;
-      ok(`new decline persistence verified, ${locale} ${storage}`,
-        (storage === 'frozen' ? value === previous : Number(value) > Number(previous))
-        && failure.test(await s.status()) === (storage === 'frozen') && silent(s), [value, await s.status()]);
+      ok(`new ${choice} over an old one, ${locale} ${storage}: honest status, sent only if saved`, saved === (storage === 'ok') && failure.test(await s.status()) === !saved
+        && s.external.length === (choice === 'allow' && saved ? 2 : 0) && !s.errors.length, [await s.stored(), await s.status(), s.external]);
     });
   }
-  for (const [label, age, hidden] of [['just inside', 180 * DAY - 60000, true], ['at expiry', 180 * DAY, false]]) {
-    await run({ store: { [DECLINED]: ago(age) } }, async (s) =>
-      ok(`decline expiry ${label}: correct notice and no external requests`, (await s.notice()) === !hidden && silent(s)));
-  }
+  for (const storage of ['denied', 'readonly', 'frozen']) await run({ storage }, async (s) => {
+    await s.choose('allow');
+    ok(`allow with storage ${storage}: stays off and says so`, silent(s) && /stays off/.test(await s.status()), [s.external, await s.status()]);
+  });
 
   // Allow covers one document only.
   await run({}, async (s) => {
@@ -46,37 +49,46 @@ async function suite(browser) {
     const q = new URL(s.beacons()[0] ?? 'x:').searchParams;
     ok('allow: one script, one page view', s.external.length === 2 && s.external[0] === SCRIPT && s.beacons().length === 1, s.external);
     ok('allow: exact hash and expected fields only', q.get('hash') === HASH && q.get('u') === `${PROD}/` && [...q.keys()].sort().join() === 'bh,bw,hash,u', [...q]);
-    ok('allow: never stored, no cookies', !Object.keys(await s.stored()).length && !(await s.context.cookies()).length, await s.stored());
+    const stored = await s.stored(), saved = JSON.parse(stored[RECEIPT] ?? '{}');
+    ok('allow: receipt has only decision, time and notice version; no cookies', Object.keys(stored).join() === RECEIPT && Object.keys(saved).join() === 'decision,at,notice'
+      && saved.decision === 'allow' && Math.abs(Date.now() - saved.at) < 60000 && saved.notice === 1 && !(await s.context.cookies()).length, stored);
+    ok('allow: receipt is not sent', s.external.every((u) => !/decision|notice|receipt|choice/.test(u)), s.external);
     ok('allow: notice closes and status is announced', !await s.notice() && await s.status() === 'Analytics allowed for this page view.');
     await s.page.evaluate((src) => { const el = document.querySelector(`script[src="${src}"]`); for (let i = 0; i < 3; i++) el.dispatchEvent(new Event('load')); }, SCRIPT);
     for (const c of ['allow', 'decline', 'allow']) { await s.reopen(); await s.choose(c); }
     ok('duplicate load events and repeated choices: still one page view', s.external.length === 2, s.external);
     await s.page.reload(); await s.page.waitForTimeout(200);
-    ok('reload: consent is gone, asked again, nothing sent', await s.notice() && s.external.length === 2, s.external);
+    ok('reload with a saved allow: asked again, nothing sent', JSON.parse((await s.stored())[RECEIPT]).decision === 'allow' && await s.notice() && s.external.length === 2, s.external);
     await s.page.goto(`${PROD}/privacy/`); await s.page.click('.wordmark'); await s.page.waitForURL(/#hero/); await s.page.waitForTimeout(150);
     ok('navigating away and back: nothing sent', s.external.length === 2 && await s.notice(), s.external);
     ok('allow flow: no errors', !s.errors.length, s.errors);
   });
 
-  // Decline and withdrawal.
+  // Decline and withdrawal. breakStorage makes storage fail after consent was given.
+  const breakStorage = (mode) => {
+    const fail = () => { throw new Error('denied'); };
+    if (mode === 'denied') Object.defineProperty(window, 'localStorage', { get: fail });
+    if (mode === 'readonly' || mode === 'frozen') Storage.prototype.setItem = fail;
+    if (mode === 'frozen') Storage.prototype.removeItem = fail;
+  };
   await run({}, async (s) => {
     await s.choose('decline');
-    ok('decline: only its time is stored', Object.keys(await s.stored()).join() === DECLINED && await s.status() === 'Analytics off.', await s.stored());
+    ok('decline: recorded', JSON.parse((await s.stored())[RECEIPT]).decision === 'decline' && await s.status() === 'Analytics off.', await s.stored());
     await s.page.reload(); await s.page.waitForTimeout(150);
     ok('decline: remembered, nothing external', !await s.notice() && silent(s), s.external);
     await s.reopen(); await s.choose('allow');
-    ok('allow after decline: one page view, decline forgotten', s.beacons().length === 1 && !Object.keys(await s.stored()).length);
+    ok('allow after decline: one page view, receipt replaced', s.beacons().length === 1 && JSON.parse((await s.stored())[RECEIPT]).decision === 'allow');
     await s.reopen(); await s.choose('decline');
-    ok('withdrawal after sending: says it cannot be recalled', /cannot be recalled/.test(await s.status()) && s.external.length === 2);
+    ok('withdrawal after sending: says it cannot be recalled, receipt replaced', JSON.parse((await s.stored())[RECEIPT]).decision === 'decline' && /cannot be recalled/.test(await s.status()) && s.external.length === 2);
     await s.page.reload(); await s.page.waitForTimeout(150);
-    ok('withdrawal: nothing on next load', s.external.length === 2 && !await s.notice());
+    ok('withdrawal: nothing on next load', s.external.length === 2 && !await s.notice(), [s.external, await s.stored(), await s.page.evaluate(() => Date.now())]);
   });
-  for (const storage of ['ok', 'denied', 'readonly', 'frozen']) await run({ vendor: 'delay', storage }, async (s) => {
-    await s.choose('allow'); await s.reopen(); await s.choose('decline'); s.release(); await s.page.waitForTimeout(300);
+  for (const storage of ['ok', 'denied', 'readonly', 'frozen']) await run({ vendor: 'delay' }, async (s) => {
+    await s.choose('allow'); await s.page.evaluate(breakStorage, storage); await s.reopen(); await s.choose('decline'); s.release(); await s.page.waitForTimeout(300);
     ok(`withdrawn while loading, storage ${storage}: no page view`, s.external.join() === SCRIPT && !s.errors.length, [s.external, s.errors]);
     ok(`withdrawn while loading, storage ${storage}: honest status`, /did not save/.test(await s.status()) === (storage !== 'ok'), await s.status());
     await s.reopen(); await s.choose('allow');
-    ok(`allowed again, storage ${storage}: one page view, no second script`, s.external.length === 2 && s.beacons().length === 1, s.external);
+    ok(`allowed again, storage ${storage}: ${storage === 'ok' ? 'one page view, no second script' : 'stays off'}`, s.beacons().length === (storage === 'ok' ? 1 : 0) && s.external.length === s.beacons().length + 1, s.external);
     const n = s.external.length;
     await s.page.reload({ waitUntil: 'domcontentloaded' }); await s.page.waitForTimeout(200);
     ok(`reload, storage ${storage}: nothing sent without new consent`, s.external.length === n, s.external);
@@ -88,9 +100,9 @@ async function suite(browser) {
   });
 
   // Cross-tab withdrawal.
-  for (const storage of ['ok', 'frozen']) await run({ vendor: 'delay', storage }, async (s) => {
+  for (const storage of ['ok', 'frozen']) await run({ vendor: 'delay' }, async (s) => {
     const other = await s.context.newPage(); await other.goto(`${PROD}/`, { waitUntil: 'domcontentloaded' });
-    await s.choose('allow');
+    await s.choose('allow'); await other.evaluate(breakStorage, storage);
     await other.click('#analytics-notice [data-choice="decline"]:visible'); await other.waitForTimeout(200);
     s.release(); await s.page.waitForTimeout(300);
     ok(`declined in another tab, storage ${storage}: no page view, status updated`, s.external.join() === SCRIPT && /Analytics off/.test(await s.status()), [s.external, await s.status()]);
@@ -147,7 +159,10 @@ async function suite(browser) {
     await s.context.close();
   }
 
-  // Languages.
+  // Age condition and languages.
+  for (const [locale, allow, text] of [['en-US', "I'm 18+, allow", /18 or older.*Under 18 or unsure\? Please decline/], ['id-ID', 'Saya 18+, izinkan', /18 tahun atau lebih.*Di bawah 18 tahun atau ragu\? Silakan tolak/]])
+    await run({ locale }, async (s) => ok(`18+ condition in notice and allow button, no form fields, ${locale}`, await s.page.getByRole('button', { name: allow }).isVisible()
+      && text.test(await s.page.innerText('#analytics-notice')) && await s.page.locator('input, select, textarea, form').count() === 0));
   await run({ locale: 'id-ID' }, async (s) => {
     ok('Indonesian browser: Indonesian notice', await s.page.getByRole('button', { name: 'Tolak' }).isVisible() && !await s.page.getByRole('button', { name: 'Decline' }).isVisible());
     await s.page.click('[data-switch="en"]:visible');

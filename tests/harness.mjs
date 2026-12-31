@@ -6,7 +6,7 @@ import * as playwright from 'playwright';
 
 export const DIST = path.resolve(import.meta.dirname, '../dist');
 export const PROD = 'https://kresnasucandra.com';
-export const DECLINED = 'krs-analytics-declined';
+export const RECEIPT = 'krs-analytics-choice';
 export const DAY = 864e5;
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 // Same observable behaviour as the vendor script fetched on 2026-12-31.
@@ -19,7 +19,7 @@ export const ok = (name, condition, detail = '') => {
   condition ? passed++ : failed++;
   console.log(`${condition ? 'PASS' : 'FAIL'} ${engine} ${name}${condition ? '' : ` ${JSON.stringify(detail)}`}`);
 };
-export const ago = (ms) => String(Date.now() - ms);
+export const receipt = (decision, age = 0) => ({ [RECEIPT]: JSON.stringify({ decision, at: Date.now() - age, notice: 1 }) });
 
 export async function open(browser, { host = PROD, url = '/', store = {}, storage = 'ok', vendor = VENDOR, referer, ...ctx } = {}) {
   const context = await browser.newContext({ reducedMotion: 'reduce', locale: 'en-US', viewport: { width: 1280, height: 900 }, ...ctx });

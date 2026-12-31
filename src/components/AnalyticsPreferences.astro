@@ -5,12 +5,13 @@
 <p id="analytics-status" role="status"></p>
 
 <script is:inline>
-  // Optional Metricool page-view analytics. Consent lives only in this document's memory: it is never stored,
-  // so every page load starts with analytics off. Only a decline is remembered.
+  // Optional Metricool page-view analytics. Permission lives only in this document's memory, so every page load
+  // starts with analytics off. The stored receipt is a record of the last choice: it never turns analytics on.
   (() => {
     const HASH = 'c1572c3c6fb09b7d4c940ab507448e5'; // Public site identifier, not a secret.
-    const DECLINED = 'krs-analytics-declined'; // Time of the last decline, in milliseconds.
-    const REMEMBER = 180 * 24 * 60 * 60 * 1000;
+    const RECEIPT = 'krs-analytics-choice'; // { decision, at (milliseconds), notice }
+    const NOTICE = 1; // Raise when the notice text changes.
+    const KEEP = 180 * 24 * 60 * 60 * 1000;
     const messages = {
       en: {
         allow: 'Analytics allowed for this page view.',
@@ -18,6 +19,7 @@
         decline: 'Analytics off.',
         sent: 'Analytics off. The page view already sent cannot be recalled.',
         unsaved: 'Your browser did not save this choice, so you may be asked again.',
+        blocked: 'Your browser did not save this choice, so analytics stays off.',
       },
       id: {
         allow: 'Analitik diizinkan untuk kunjungan halaman ini.',
@@ -25,6 +27,7 @@
         decline: 'Analitik nonaktif.',
         sent: 'Analitik nonaktif. Kunjungan halaman yang sudah terkirim tidak dapat ditarik kembali.',
         unsaved: 'Peramban Anda tidak menyimpan pilihan ini, jadi Anda mungkin akan ditanya lagi.',
+        blocked: 'Peramban Anda tidak menyimpan pilihan ini, jadi analitik tetap nonaktif.',
       },
     };
     const notice = document.getElementById('analytics-notice');
@@ -59,22 +62,24 @@
       document.head.appendChild(loader);
     };
 
-    const isDeclined = () => {
+    // The decision if the record is readable, well formed and within its lifetime; otherwise null.
+    const lastDecision = () => {
       try {
-        const age = Date.now() - Number(localStorage.getItem(DECLINED));
-        return age >= 0 && age < REMEMBER;
-      } catch { return false; }
+        const { decision, at } = JSON.parse(localStorage.getItem(RECEIPT));
+        const age = Date.now() - at;
+        return age >= 0 && age < KEEP ? decision : null;
+      } catch { return null; }
     };
-    // Verify the specific write, not just the presence of an older valid record.
-    const remember = (decline) => {
+    const forget = () => {
+      try { localStorage.removeItem(RECEIPT); } catch {}
+    };
+    // Clears the old record first, and succeeds only if this exact record can be read back.
+    const record = (decision) => {
+      const value = JSON.stringify({ decision, at: Date.now(), notice: NOTICE });
+      forget();
       try {
-        if (decline) {
-          const value = String(Date.now());
-          localStorage.setItem(DECLINED, value);
-          return localStorage.getItem(DECLINED) === value;
-        }
-        localStorage.removeItem(DECLINED);
-        return localStorage.getItem(DECLINED) === null;
+        localStorage.setItem(RECEIPT, value);
+        return localStorage.getItem(RECEIPT) === value;
       } catch { return false; }
     };
 
@@ -107,12 +112,13 @@
     } catch {}
 
     const choose = (choice) => {
-      allowed = choice === 'allow'; // First, so nothing below can delay a withdrawal.
-      const saved = remember(!allowed);
-      if (allowed) {
+      allowed = false; // First, so nothing below can delay a withdrawal.
+      const saved = record(choice);
+      if (choice === 'allow') {
+        allowed = saved; // No receipt, no analytics.
         load();
         send();
-        announce(permitted() ? 'allow' : 'skipped');
+        announce(!saved ? 'blocked' : permitted() ? 'allow' : 'skipped');
       } else {
         try { channel?.postMessage('decline'); } catch {}
         announce(sent ? 'sent' : 'decline', ...(saved ? [] : ['unsaved']));
@@ -144,8 +150,10 @@
     new ResizeObserver(reserve).observe(notice);
 
     prefs.hidden = false;
+    const last = lastDecision();
+    if (!last) forget(); // Expired or unreadable.
     // Visits that would not be measured are not asked.
-    if (!isDeclined() && isPlain()) show(true);
+    if (last !== 'decline' && isPlain()) show(true);
   })();
 </script>
 
