@@ -44,6 +44,7 @@ export async function open(browser, { host = PROD, url = '/', store = {}, storag
     if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); Object.entries(store).forEach(([k, v]) => localStorage.setItem(k, v)); }
     if (storage === 'denied') Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } });
     if (storage === 'readonly') Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+    if (storage === 'ignored') Storage.prototype.setItem = () => {};
     if (storage === 'frozen') Storage.prototype.setItem = Storage.prototype.removeItem = () => { throw new DOMException('denied', 'SecurityError'); };
   }, { store, storage });
   const page = await context.newPage();

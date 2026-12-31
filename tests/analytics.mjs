@@ -22,9 +22,11 @@ async function suite(browser) {
     ok(`${name}: asked, nothing external, no error`, await s.notice() && silent(s), [s.external, s.errors]);
   });
   await run({ store: receipt('decline', 179 * DAY) }, async (s) => ok('179-day-old decline: not asked, nothing external', !await s.notice() && silent(s), s.external));
-  for (const [label, age, kept] of [['just inside', 180 * DAY - 60000, true], ['at expiry', 180 * DAY, false]]) for (const decision of ['allow', 'decline'])
+  for (const [label, age, kept] of [['just inside', 180 * DAY - 60000, true], ['just past', 180 * DAY + 60000, false]]) for (const decision of ['allow', 'decline'])
     await run({ store: receipt(decision, age) }, async (s) => ok(`${decision} receipt ${label}: ${kept ? 'kept' : 'deleted'}, nothing external`,
       (RECEIPT in await s.stored()) === kept && await s.notice() === !(kept && decision === 'decline') && silent(s)));
+
+  await run({ store: receipt('decline', -60000) }, async (s) => ok('clock set back a minute after declining: still remembered', !await s.notice() && silent(s), await s.stored()));
 
   // An older valid receipt is not evidence that a new choice was saved, and without a new receipt analytics stays off.
   for (const locale of ['en-US', 'id-ID']) for (const storage of ['ok', 'frozen']) for (const choice of ['decline', 'allow']) {
@@ -38,7 +40,7 @@ async function suite(browser) {
         && s.external.length === (choice === 'allow' && saved ? 2 : 0) && !s.errors.length, [await s.stored(), await s.status(), s.external]);
     });
   }
-  for (const storage of ['denied', 'readonly', 'frozen']) await run({ storage }, async (s) => {
+  for (const storage of ['denied', 'readonly', 'frozen', 'ignored']) await run({ storage }, async (s) => {
     await s.choose('allow');
     ok(`allow with storage ${storage}: stays off and says so`, silent(s) && /stays off/.test(await s.status()), [s.external, await s.status()]);
   });

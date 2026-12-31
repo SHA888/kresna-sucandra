@@ -12,6 +12,7 @@
     const RECEIPT = 'krs-analytics-choice'; // { decision, at (milliseconds), notice }
     const NOTICE = 1; // Raise when the notice text changes.
     const KEEP = 180 * 24 * 60 * 60 * 1000;
+    const CLOCK_SLACK = 5 * 60 * 1000; // Device clocks are sometimes set back slightly after a choice is saved.
     const messages = {
       en: {
         allow: 'Analytics allowed for this page view.',
@@ -67,7 +68,7 @@
       try {
         const { decision, at } = JSON.parse(localStorage.getItem(RECEIPT));
         const age = Date.now() - at;
-        return age >= 0 && age < KEEP ? decision : null;
+        return age > -CLOCK_SLACK && age < KEEP ? decision : null;
       } catch { return null; }
     };
     const forget = () => {
