@@ -74,11 +74,12 @@
     const forget = () => {
       try { localStorage.removeItem(RECEIPT); } catch {}
     };
-    // Clears the old record first, and succeeds only if this exact record can be read back.
+    // Succeeds only if the old record is confirmed gone and this exact record can then be read back.
     const record = (decision) => {
       const value = JSON.stringify({ decision, at: Date.now(), notice: NOTICE });
-      forget();
       try {
+        localStorage.removeItem(RECEIPT);
+        if (localStorage.getItem(RECEIPT) !== null) return false;
         localStorage.setItem(RECEIPT, value);
         return localStorage.getItem(RECEIPT) === value;
       } catch { return false; }

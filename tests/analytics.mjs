@@ -45,6 +45,16 @@ async function suite(browser) {
     ok(`allow with storage ${storage}: stays off and says so`, silent(s) && /stays off/.test(await s.status()), [s.external, await s.status()]);
   });
 
+  // P4D-REV-005: saving and removing silently do nothing, and the old receipt is identical to the new one.
+  {
+    const at = Date.now(), old = JSON.stringify({ decision: 'allow', at, notice: 1 });
+    const s = await open(browser, { storage: 'inert', store: { [RECEIPT]: old } });
+    await s.context.addInitScript((now) => { Date.now = () => now; }, at);
+    await s.page.reload(); await s.choose('allow');
+    ok('identical old receipt with inert storage: analytics stays off and says so', (await s.stored())[RECEIPT] === old && silent(s) && /stays off/.test(await s.status()), [s.external, await s.status()]);
+    await s.context.close();
+  }
+
   // Allow covers one document only.
   await run({}, async (s) => {
     await s.choose('allow');
