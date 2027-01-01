@@ -1,0 +1,69 @@
+---
+// Homepage only. Hidden unless the script in AnalyticsPreferences.astro shows it.
+const copy = [
+  {
+    lang: 'en',
+    title: 'Website analytics',
+    text: "Optional, cookieless analytics help me understand how this website is used. If you are 18 or older and allow it, Metricool in the European Union receives your IP address, this page's address, the referring site and your window size for this page view. Under 18 or unsure? Please decline.",
+    again: 'Declining stops this page from sending a page view not yet sent. Requests already started may still finish and cannot be recalled.',
+    decline: 'Decline',
+    allow: "I'm 18+, allow",
+    policy: 'Privacy Policy',
+    href: '/privacy/',
+    other: { lang: 'id', label: 'Bahasa Indonesia' },
+  },
+  {
+    lang: 'id',
+    title: 'Analitik situs web',
+    text: 'Analitik opsional tanpa cookie membantu saya memahami penggunaan situs ini. Jika Anda berusia 18 tahun atau lebih dan mengizinkannya, Metricool di Uni Eropa menerima alamat IP, alamat halaman, situs perujuk, dan ukuran jendela Anda untuk kunjungan ini. Di bawah 18 tahun atau ragu? Silakan tolak.',
+    again: 'Menolak menghentikan pengiriman kunjungan halaman yang belum dikirim. Permintaan yang sudah dimulai mungkin tetap selesai dan tidak dapat ditarik kembali.',
+    decline: 'Tolak',
+    allow: 'Saya 18+, izinkan',
+    policy: 'Kebijakan Privasi',
+    href: '/privacy/#kebijakan-privasi',
+    other: { lang: 'en', label: 'English' },
+  },
+];
+---
+<section id="analytics-notice" class="notice" data-theme="light" data-lang="en" aria-label="Website analytics" hidden>
+  {copy.map((c) => (
+    <div class="wrap notice-in" lang={c.lang}>
+      <div>
+        <p><strong>{c.title}</strong> — {c.text}</p>
+        <p class="again">{c.again}</p>
+        <p class="links">
+          <a href={c.href}>{c.policy}</a>
+          <button type="button" class="switch" lang={c.other.lang} data-switch={c.other.lang}>{c.other.label}</button>
+        </p>
+      </div>
+      <div class="choices">
+        <button type="button" class="btn" data-choice="decline">{c.decline}</button>
+        <button type="button" class="btn" data-choice="allow">{c.allow}</button>
+      </div>
+    </div>
+  ))}
+</section>
+
+<style>
+  .notice {
+    background: var(--surface); border-block: 1px solid var(--rule);
+    padding-block: 1rem; font-size: var(--fs-label); line-height: 1.5;
+  }
+  .notice[hidden],
+  .notice[data-lang='en'] > [lang='id'],
+  .notice[data-lang='id'] > [lang='en'],
+  .notice:not([data-reopened]) .again { display: none; }
+  .notice-in { display: grid; gap: 0.75rem 2rem; align-items: center; }
+  .again { margin-top: 0.25rem; color: var(--secondary-text); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.25rem; }
+  .switch { font: inherit; color: var(--link); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .choices .btn { padding: 0.6rem 0.75rem; font-family: inherit; cursor: pointer; }
+  @media (min-width: 48rem) {
+    .notice-in { grid-template-columns: minmax(0, 1fr) 21rem; }
+  }
+  /* Short or heavily zoomed screens keep the notice in the page flow, so it never covers the content. */
+  @media (min-height: 40rem) {
+    .notice { position: fixed; inset: auto 0 0; z-index: 250; max-height: 60vh; overflow-y: auto; }
+  }
+</style>

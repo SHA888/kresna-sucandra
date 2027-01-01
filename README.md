@@ -37,7 +37,10 @@ npm test                 # or: node site.mjs chromium
 
 ## Analytics and privacy
 
-Website analytics is not enabled, and the build contains no analytics code. A reviewed implementation is kept in `dormant/analytics/`; its README lists what must be settled before it can be used. Keep both languages in `privacy.astro` in step.
+- Metricool runs only on the homepage of `https://kresnasucandra.com`, and only after the visitor allows it for that page view. The browser keeps a receipt of the last choice for up to 180 days; it never turns analytics on.
+- The notice is `AnalyticsNotice.astro`; the preferences button and all logic are in `AnalyticsPreferences.astro`.
+- `docs/analytics-activation.md` lists what must be settled before release and how to verify or roll back.
+- If the behaviour changes, update both languages in `privacy.astro`.
 
 ## Structure
 
@@ -59,12 +62,14 @@ src/
 │   ├── Ventures.astro  # #enterprise and #ventures
 │   ├── Arts.astro      # #arts-humanities
 │   ├── About.astro
-│   └── Contact.astro
+│   ├── Contact.astro
+│   ├── AnalyticsNotice.astro       # homepage consent notice
+│   └── AnalyticsPreferences.astro  # footer control and analytics logic
 ├── styles/global.css   # fonts, colour tokens, type scale, shared classes
 └── pages/
     ├── index.astro     # assembles components, nothing else
     └── privacy.astro   # /privacy/, English and Indonesian
-dormant/analytics/      # unused analytics code, not part of the build
+docs/analytics-activation.md    # open questions, verification and rollback
 tests/                  # browser checks
 ```
 

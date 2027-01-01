@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import AnalyticsNotice from '../components/AnalyticsNotice.astro';
+import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
 
 export interface Props {
   title?: string;
@@ -46,6 +48,8 @@ const nav = [
 <body data-theme="light">
 
 <a href="#main" class="skip">Skip to main content</a>
+
+{!home && <AnalyticsNotice />}
 
 <header class="site-header" data-theme="dark">
   <div class="wrap header-in">
@@ -95,6 +99,7 @@ const nav = [
     <p>© {new Date().getFullYear()} Kresna Sucandra</p>
     <a href="/privacy/">Privacy Policy</a>
     <a href={home ? '#main' : '#hero'}>Back to top</a>
+    {!home && <AnalyticsPreferences />}
   </div>
 </footer>
 
@@ -150,6 +155,9 @@ const nav = [
     }
     .js.open nav a:focus-visible { outline-offset: -3px; }
   }
+  @media (max-width: 61.99rem) and (min-height: 40rem) {
+    .js.open nav { max-height: calc(100vh - var(--header-h) - var(--notice-h, 0px)); }
+  }
   /* Phones held sideways: two columns, so the open menu fits without scrolling. */
   @media (min-width: 30rem) and (max-width: 61.99rem) and (max-height: 30rem) {
     .js.open nav ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
@@ -162,5 +170,9 @@ const nav = [
   .footer-in {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;
     padding-block: 1.75rem;
+  }
+  @media (min-height: 40rem) {
+    .site-footer { padding-bottom: var(--notice-h, 0); }
+    :global(html) { scroll-padding-bottom: var(--notice-h, 0); }
   }
 </style>
